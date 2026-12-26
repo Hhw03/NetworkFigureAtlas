@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.cache/
+outputs/
+previews/
+preferences/
+*.local.json
+**/FigureAtlas_Preferences*.json
+
