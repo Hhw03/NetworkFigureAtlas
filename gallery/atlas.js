@@ -16,8 +16,23 @@ const btn=(k,t,id)=>'<button class="icon" id="'+id+'" title="'+t+'" aria-label="
 $$('i[data-icon]').forEach(e=>e.innerHTML=ic(e.dataset.icon));
 const topics={'全部':null,'网络结构':/结构|拓扑|中心性|高阶|社团|几何|空间|模体|网络嵌入|地图|弦图/,'网络动力学':/渗流|传播|动力学|同步|演化|瓦解|游走|相变|级联|重整化|控制|时序/,'相变与标度':/相变|相图|分岔|标度|尺寸|临界|坍缩|双对数|理论与模拟/,'导航与检索':/导航|贪心|最短路|近邻|检索|路径|图索引|QPS/,'网络推断':/反演|链路|预测|推断|重构|重建|恢复|异常|嵌入/,'算法评测':/评估|误差棒|算法|性能|消融|召回|开销|敏感|对比|精度|配对|鲁棒|ROC|收敛|置信区间/};
 const byid=new Map(DATA.map(x=>[x.id,x])),venues=['Nature Communications','Communications Physics','PRL','PRE','PNAS','TKDE','TPAMI','KDD','VLDB'];
-const countsByVenue=Object.create(null);for(const r of DATA)countsByVenue[r.venue]=(countsByVenue[r.venue]||0)+1;
-venues.push(...Object.keys(countsByVenue).filter(v=>!venues.includes(v)&&v!=='Python').sort((a,b)=>countsByVenue[b]-countsByVenue[a]||a.localeCompare(b)));
+// Keep the citation index intact. Only real previews and runnable examples belong in a grid.
+const failedImages=new Set();
+const hasPreview=r=>!isPublic||!!r.file||!!r.asset&&!failedImages.has(r.id);
+const numbers=n=>n.toLocaleString('en-US');
+function previewStats(){
+ const counts=Object.create(null),papers=new Set();
+ let total=0,manual=0;
+ for(const r of DATA){
+  if(r.file||!hasPreview(r))continue;
+  counts[r.venue]=(counts[r.venue]||0)+1;
+  papers.add(r.doi);total++;
+  if(r.curation==='人工选图')manual++
+ }
+ return {counts,papers:papers.size,total,manual}
+}
+const initialCounts=previewStats().counts;
+venues.push(...Object.keys(initialCounts).filter(v=>!venues.includes(v)).sort((a,b)=>initialCounts[b]-initialCounts[a]||a.localeCompare(b)));
 
 const label=v=>({TKDE:'IEEE TKDE',TPAMI:'IEEE TPAMI',VLDB:'PVLDB'}[v]||v);
 const slot='figure-atlas.networks.v01',detail=$('#detail'),pop=$('#popup'),query=$('#query');
@@ -133,7 +148,10 @@ function guideBody(k){
  if(!d)return '<p class="small">根据本次数据和选图确定构图。</p>';
  const versions=Object.entries(d.versions).map(([v,b])=>esc(v)+' '+b.papers+' 篇 / '+b.figures+' 图').join('，');
  return '<h3>'+esc(d.focus)+'</h3><p class="small">'+esc(d.observation)+'</p><p class="small">'+esc(d.advice)+'</p>'+
- '<div class="chips">'+d.anchors.map(id=>'<a class="neutral" rel="noopener noreferrer" href="#'+id+'" target="_blank">'+esc(id)+'</a>').join('')+'</div>'+
+ '<div class="chips">'+d.anchors.map(id=>{
+  const r=byid.get(id),direct=r&&!hasPreview(r);
+  return '<a class="neutral" rel="noopener noreferrer" href="'+esc(direct?r.source:'#'+id)+'" target="_blank">'+esc(id)+(direct?' · 原文':'')+'</a>'
+ }).join('')+'</div>'+
  '<hr><p class="hint">'+versions+'。图幅宽高比中位数 '+d.width_height.toFixed(2)+'，着色像素占比中位数 '+d.chroma_pct.toFixed(1)+'%。先对每篇论文取中位数，再对论文取中位数。图型、选样和裁切会影响结果。这些是样本观察，不是期刊规范。</p>'
 }
 function styleBox(){
@@ -142,7 +160,7 @@ function styleBox(){
  select(names.map(k=>[k,label(k)+' · '+profiles[k].papers+' 篇']),'按数据自动选择',chosenVenue||venue||'Nature Communications','pickStyle')+
  '<div id="guide"></div><div class="actions"><button class="primary" id="useStyle">用于这篇论文</button><button class="neutral" id="seeVenue">浏览该来源</button><button id="unsetStyle">恢复自动</button></div>');
  const sel=$('#pickStyle');
- const update=()=>{$('#guide').innerHTML=guideBody(sel.value);$('#seeVenue').hidden=!sel.value};
+ const update=()=>{$('#guide').innerHTML=guideBody(sel.value);$('#seeVenue').hidden=!previewStats().counts[sel.value]};
  sel.onchange=update;update();
  $('#useStyle').onclick=()=>{chosenVenue=sel.value;persist();pop.close();shelf()};
  $('#unsetStyle').onclick=()=>{chosenVenue='';persist();pop.close();shelf()};
@@ -159,25 +177,38 @@ function still(r){
  const n=Number(r.id.slice(1))-1;
  return '<span class="demoThumb" role="img" aria-label="'+esc(r.title)+'" style="background-image:url(gallery/t'+Math.floor(n/10)+'.webp);background-position:'+(n%2)*100+'% '+(Math.floor(n%10/2)*25)+'%"></span>'
 }
-function pdfLabel(r,fail=false){
- return '<span class="pdfLink"><em>'+esc(label(r.venue))+'　/　'+r.year+'</em><strong>'+esc(r.paper)+'</strong><span>'+(fail?'预览未加载，查看原文':'PDF 第 '+r.page+' 页')+'　·　Fig. '+esc(r.fig)+'</span></span>'
-}
 function thumb(r,i){
  if(isPublic&&r.file)return still(r);
- if(isPublic&&!r.asset)return pdfLabel(r);
  if(!isPublic&&r.sprite!==undefined)return sprite(r);
  return '<img referrerpolicy="no-referrer" decoding="async" loading="'+(i<6?'eager':'lazy')+'" data-ref="'+r.id+'" src="'+esc(isPublic?r.asset:'img/'+r.image)+'" alt="'+esc(r.title)+'">'
 }
 function display(r){
- if(isPublic&&!r.file&&!r.asset)return external(r.source,pdfLabel(r));
  if(isPublic&&r.file)return still(r);
  return '<img referrerpolicy="no-referrer" data-ref="'+r.id+'" src="'+esc(isPublic?r.asset:mainPic(r))+'" alt="'+esc(r.title)+'">'
 }
+// Skip broken thumbnails for this page visit only. Never replace them with a title card.
+let refreshPending=false;
 document.addEventListener('error',e=>{
- if(!(e.target instanceof HTMLImageElement)||!e.target.dataset.ref)return;
- const r=byid.get(e.target.dataset.ref);if(!r||r.file)return;
- if(isPublic)e.target.outerHTML=e.target.closest('.art')?external(r.source,pdfLabel(r,true)):pdfLabel(r,true);
- else if(r.sprite!==undefined)e.target.replaceWith(spriteNode(r))
+ const img=e.target;
+ if(!(img instanceof HTMLImageElement)||!img.dataset.ref||!img.isConnected)return;
+ const r=byid.get(img.dataset.ref);if(!r||r.file)return;
+ if(!isPublic){if(r.sprite!==undefined)img.replaceWith(spriteNode(r));return}
+ failedImages.add(r.id);
+ const card=img.closest('.card');
+ if(card){
+  card.remove();
+  // Bound automatic backfilling if the entire image host is unreachable.
+  if(failedImages.size>12)limit=Math.max(0,limit-1)
+ }
+ if(detail.open){
+  const selected=openList[current];
+  if(selected.id===r.id){detail.close();notify('图片暂时无法加载，已跳过')}
+  else{openList=openList.filter(hasPreview);current=openList.indexOf(selected)}
+ }
+ if(!refreshPending){
+  refreshPending=true;
+  requestAnimationFrame(()=>{refreshPending=false;bar();draw()})
+ }
 },true);
 const bundles=new Map();
 async function unpack(blob){
@@ -249,19 +280,21 @@ function set(id,value){
 function changeVote(id,v){
   const active=get(id).vote===v;set(id,{vote:active?'':v});
   if(detail.open){updateButtons();return}
-  if(pick||tab==='likes'){draw();return}
+  if(pick||tab==='likes'){if(tab==='likes')bar();draw();return}
   const b=$('[data-like="'+id+'"]');b.classList.toggle('chosen',!active);b.setAttribute('aria-pressed',!active); b.title=active?'喜欢':'取消喜欢';b.closest('article').querySelector('.rejected')?.remove()
 }
 function select(opt,def,val,id){return '<label class="choose"><select aria-label="'+def+'" id="'+id+'" class="'+(val?'active':'')+'"><option value="">'+def+'</option>'+opt.map(([v,name])=>'<option value="'+esc(v)+'" '+(v===val?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select><i>'+ic('down')+'</i></label>'}
 function bar(){
   shelf();
   const temp=tab==='templates',fav=tab==='likes',likedCounts=Object.create(null);if(fav)for(const r of voted('like'))likedCounts[r.venue]=(likedCounts[r.venue]||0)+1;
+  const stats=previewStats(),countsByVenue=stats.counts;
+  const sources=(fav?[...new Set([...venues,...Object.keys(likedCounts),'Python'])]:venues).filter(v=>(fav?likedCounts:countsByVenue)[v]||v===venue);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('#heading').textContent=temp?'Python 绘图模板':fav?'我的收藏':'复杂网络绘图参考库';
-  $('#sub').innerHTML=temp?'<b>100</b> 个模板　·　<b>500</b> 组合成示例　·　Python / CSV / SVG / PDF':fav?'按来源论文归类。只会复制当前收藏夹中的图。':'<b>5,200</b> 张图　·　<b>1,240</b> 篇论文　·　点喜欢后复制给 Codex';
+  $('#sub').innerHTML=temp?'<b>100</b> 个模板　·　<b>500</b> 组合成示例　·　Python / CSV / SVG / PDF':fav?'按来源论文归类。只会复制当前收藏夹中的图。':'<b>'+numbers(stats.total)+'</b> 张图　·　<b>'+numbers(stats.papers)+'</b> 篇论文　·　点喜欢后复制给 Codex';
   $('#topics').innerHTML=Object.keys(topics).filter(k=>!temp||k==='全部'||DATA.some(r=>r.file&&match(r,k))).map(k=>'<button class="'+(k===topic?'on':'')+'" data-topic="'+k+'">'+k+'</button>').join('');
-  $('#source').innerHTML=temp?'':select((fav?[...venues,'Python']:venues).map(v=>[v,label(v)+'  ('+(fav?likedCounts[v]||0:countsByVenue[v])+')']),'全部来源',venue,'sourceVal');
-  $('#pick').innerHTML=fav?'':select([...(temp?[]:[['manual','人工精选 200'],['auto','扩展图选 5000']]),['new','未选择'],['like','喜欢'],['reject','不喜欢'],['note','已写备注']],'偏好筛选',pick,'pickVal');
+  $('#source').innerHTML=temp?'':select(sources.map(v=>[v,label(v)+'  ('+((fav?likedCounts:countsByVenue)[v]||0)+')']),'全部来源',venue,'sourceVal');
+  $('#pick').innerHTML=fav?'':select([...(temp?[]:[['manual','人工精选 '+stats.manual],['auto','扩展图选 '+(stats.total-stats.manual)]]),['new','未选择'],['like','喜欢'],['reject','不喜欢'],['note','已写备注']],'偏好筛选',pick,'pickVal');
   function fit(){let s=$('#sourceVal');if(s){s.style.width=venue?'auto':'108px'}}
   fit();
   if($('#sourceVal'))$('#sourceVal').onchange=e=>{venue=e.target.value;e.target.classList.toggle('active',!!venue);fit();filter()};
@@ -279,20 +312,37 @@ function card(r,i){
  return '<article class="card"><button class="preview" data-open="'+i+'" aria-label="放大 '+title+'">'+thumb(r,i)
 +(v==='reject'?'<span class="rejected">已标记不喜欢</span>':'')+'</button><div class="caption"><button class="info" data-open="'+i+'" title="'+esc(r.paper||r.title)+'"><strong>'+title+'</strong>'+(r.file?'':'<span class="small-fig">'+esc(r.paper)+'</span>')+metadata(r)+'</button><button class="heart '+(yes?'chosen':'')+'" data-like="'+r.id+'" aria-pressed="'+yes+'" aria-label="喜欢 '+title+'" title="'+(yes?'取消喜欢':'喜欢')+'">'+ic('heart')+'</button></div></article>'
 }
+// Previously saved papers without previews stay accessible as links outside the image grid.
+function savedSources(rows){
+ popup('已收藏的原文链接',rows.map(r=>'<div class="entry">'+external(r.source,esc(r.paper+' · Fig. '+r.fig))+
+ '<p class="hint">'+esc(r.id+' · '+r.doi)+'</p><button class="neutral" data-unlike="'+r.id+'">取消收藏</button></div>').join(''));
+ $$('[data-unlike]').forEach(b=>b.onclick=()=>{set(b.dataset.unlike,{vote:''});pop.close();bar();draw()})
+}
 function draw(){
  counts();if(tab==='likes')shelf();const term=query.value.trim().toLowerCase(),fav=tab==='likes';
- results=DATA.filter(r=>{
+ const matches=DATA.filter(r=>{
  if(fav?get(r.id).vote!=='like':!!r.file!==(tab==='templates'))return false;
  if(venue&&venue!==r.venue||!match(r,topic))return false;
  if(pick==='manual'&&r.curation!=='人工选图'||pick==='auto'&&r.curation!=='规则筛选')return false;let v=get(r.id);if(pick==='new'&&v.vote||pick==='note'&&!v.note||(pick==='like'||pick==='reject')&&v.vote!==pick)return false;
  let s=[text(r),r.id,r.paper,r.sourceTitle,r.authors,r.venue,label(r.venue),r.sourceVenue,r.year,r.doi,v.note,...v.reasons,r.desc,r.category,r.license,...(r.scenarios||[])].join(' ').toLowerCase();
  return !term||term.split(/\s+/).every(w=>s.includes(w))
  });
+ const links=fav?matches.filter(r=>!hasPreview(r)):[];
+ const broken=matches.some(r=>failedImages.has(r.id));
+ results=matches.filter(hasPreview);
  const state=!!(pick||term||venue||topic!=='全部');
- $('#status').innerHTML=state||fav?'<span>'+results.length+' 项</span>'+(state?'<button id="reset">清除筛选</button>':'')+(fav?'<button id="manage">导出与导入</button>':''):'';
+ $('#status').innerHTML=state||fav?'<span>'+(results.length+links.length)+' 项</span>'+(state?'<button id="reset">清除筛选</button>':'')+(fav?'<button id="manage">导出与导入</button>':''):'';
+ if(links.length){
+  $('#status').innerHTML+='<button id="savedLinks">原文链接 ('+links.length+')</button>';
+  $('#savedLinks').onclick=()=>savedSources(links)
+ }
  if($('#reset'))$('#reset').onclick=()=>reset(tab);if($('#manage'))$('#manage').onclick=exportDialog;
  if(fav)results=sourceGroups(results).flat();
  $('#list').innerHTML=(fav?groupedCards():results.slice(0,limit).map(card).join(''))||'<div class="blank"><h2>'+(state?'没有匹配的图':'还没有喜欢的图')+'</h2><p>'+(state?'换个关键词，或放宽筛选条件。':'点击图卡上的爱心，喜欢的图就会出现在这里。')+'</p><button class="primary" id="again">'+(state?'清除筛选':'浏览图库')+'</button></div>';
+ if((!results.length||!limit)&&broken){
+  $('#list').innerHTML='<div class="blank"><h2>图片暂时无法加载</h2><button class="neutral" id="retryImages">重新加载</button></div>';
+  $('#retryImages').onclick=()=>{failedImages.clear();bar();filter()}
+ }else if(!results.length&&links.length)$('#list').innerHTML='';
  if($('#again'))$('#again').onclick=()=>reset(state?tab:'gallery');
  $('#next').innerHTML=results.length>limit?'<button class="neutral" id="more">查看更多　'+limit+' / '+results.length+'</button>':'';
  if($('#more'))$('#more').onclick=()=>{limit+=24;draw()}
@@ -300,7 +350,10 @@ function draw(){
 $('#list').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.like)changeVote(b.dataset.like,'like');
- if(b.dataset.open!==undefined){openList=results.slice();show(Number(b.dataset.open))}
+ if(b.dataset.open!==undefined){
+  const selected=results[Number(b.dataset.open)];openList=results.filter(hasPreview);
+  const index=openList.indexOf(selected);if(index>=0)show(index)
+ }
 };
 $$('[data-tab]').forEach(b=>b.onclick=()=>{history.replaceState(null,'',location.pathname+location.search+'#'+b.dataset.tab);reset(b.dataset.tab)});
 $('#brand').onclick=()=>reset('gallery');$('#top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});query.oninput=filter;
@@ -374,7 +427,7 @@ $('#upload').onchange=async e=>{
  persist();pop.close();bar();draw();notify('已导入 '+n+' 条偏好')
  }catch{pop.close();notify('请选择从本图库导出的偏好 JSON')}e.target.value=''
 };
-$('#help').onclick=$('#credit').onclick=()=>popup('关于这份图选','<p class="small">喜欢图卡后，点「复制给 Codex」，将提示词与数据交给 Codex。没有选择时可让它自动选图。「提示词」中可选填主题与文件名。</p><p class="small">首批 200 张为人工精选，新增 5,000 张为基于论文主题、图注、来源许可和图像质量的规则筛选。自动标签仅用于检索。图号与 PDF 页码或原图锚点按展示版本记录，年份以论文引用信息为主，部分论文的在线年与卷期年不同。</p><p class="small">点击图片放大，按左右方向键换图，按 L 喜欢、X 不喜欢、Esc 关闭。点击爱心可取消喜欢，筛选「不喜欢」可重新查看。</p><p class="small">图稿版权归原权利人。公开站从原站按需加载可预览图片。只有 PDF 的条目可点开查看相应页。每张图均可复制图源和下载对应论文的 BibTeX。记录的许可来自稿件或论文，转载前还需核对图注与第三方素材。模板均为独立编写，使用合成示例。</p><p class="small">2026-12-26 读取的 Crossref 记录按 DOI 去重统计。索引时间各异，被引数按论文计，不能解读为某张图被使用的次数。</p><div class="links">'+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')+external('https://www.crossref.org/services/cited-by/','Crossref')+'</div><div class="actions"><button class="primary" onclick="exportDialog()">图源与引用下载</button></div>');
+$('#help').onclick=$('#credit').onclick=()=>popup('关于这份图选','<p class="small">喜欢图卡后，点「复制给 Codex」，将提示词与数据交给 Codex。没有选择时可让它自动选图。「提示词」中可选填主题与文件名。</p><p class="small">首批 200 张为人工精选，新增 5,000 张为基于论文主题、图注、来源许可和图像质量的规则筛选。自动标签仅用于检索。图号与 PDF 页码或原图锚点按展示版本记录，年份以论文引用信息为主，部分论文的在线年与卷期年不同。</p><p class="small">点击图片放大，按左右方向键换图，按 L 喜欢、X 不喜欢、Esc 关闭。点击爱心可取消喜欢，筛选「不喜欢」可重新查看。</p><p class="small">图稿版权归原权利人。公开站从原站按需加载可预览图片。图库只展示有图片的条目。另有 177 条记录仅提供 PDF 页码和原文链接，保留在完整图源索引中。每张图均可复制图源和下载对应论文的 BibTeX。记录的许可来自稿件或论文，转载前还需核对图注与第三方素材。模板均为独立编写，使用合成示例。</p><p class="small">2026-12-26 读取的 Crossref 记录按 DOI 去重统计。索引时间各异，被引数按论文计，不能解读为某张图被使用的次数。</p><div class="links">'+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')+external('https://www.crossref.org/services/cited-by/','Crossref')+'</div><div class="actions"><button class="primary" onclick="exportDialog()">图源与引用下载</button></div>');
 $('#export').onclick=exportDialog;
 for(let el of [detail,pop])el.addEventListener('click',e=>{if(e.target===el){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}});
 document.addEventListener('keydown',e=>{
@@ -384,7 +437,21 @@ document.addEventListener('keydown',e=>{
  if(!e.ctrlKey&&!e.metaKey&&['l','x'].includes(e.key.toLowerCase()))changeVote(openList[current].id,e.key.toLowerCase()==='l'?'like':'reject')
  }else if(e.key==='/'){e.preventDefault();query.focus()}
 });
-function deep(){const id=location.hash.slice(1);if(id==='styles'){styleBox();return}if(id==='colours'){colourBox();return}if(id==='history'){showLog();return}if(id==='templates'||id==='likes'){reset(id);return}if(byid.has(id)){reset(byid.get(id).file?'templates':'gallery');openList=results.slice();show(openList.findIndex(r=>r.id===id))}}
+function deep(){
+ const id=location.hash.slice(1);
+ if(id==='styles'){styleBox();return}
+ if(id==='colours'){colourBox();return}
+ if(id==='history'){showLog();return}
+ if(id==='templates'||id==='likes'){reset(id);return}
+ const r=byid.get(id);if(!r)return;
+ if(!hasPreview(r)){
+  if(detail.open)detail.close();
+  popup('论文出处','<p class="small">'+esc(r.paper)+'</p><div class="links">'+external(r.source,esc('查看原文 · Fig. '+r.fig))+external(r.url,'DOI')+'</div>');
+  return
+ }
+ reset(r.file?'templates':'gallery');openList=results.slice();
+ const idx=openList.indexOf(r);if(idx>=0)show(idx)
+}
 function citationLine(r){return r.authors+' ('+r.year+'). '+r.paper+'. '+r.sourceVenue+'. '+r.url+' | '+r.sourceID+', Fig. '+r.fig+'. '+r.source+' | '+r.license+' '+r.license_url}
 // Preference-to-Codex handoff. No user data leaves this browser.
 const projectHome='https://github.com/Hhw03/NetworkFigureAtlas';
@@ -465,4 +532,3 @@ window.addEventListener('storage',e=>{
  try{const next=JSON.parse(e.newValue);if(!next.projects?.[next.current])return;book=next;
  const a=active();prefs=a.items;subject=a.subject;dataName=a.dataName;chosenVenue=a.venue;scheme=a.palette||'';bar();draw()}catch{}
 });
-

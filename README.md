@@ -38,11 +38,11 @@
 
 ## 从论文中能学到什么
 
-[Communications Physics 的几个例子](https://hhw03.github.io/NetworkFigureAtlas/#CP002)中，有的作者保留完整的参数范围，再放大临界区。读者既能看出不同规模网络在局部的差异，也能判断这个局部占整个参数范围的多大一段。[IEEE TKDE 的一个例子](https://hhw03.github.io/NetworkFigureAtlas/#TKDE011)则把不同数据集并排放置。同一方法在各个数据集上是否都占优，可以逐一比较。
+[Communications Physics 的几个例子](https://arxiv.org/pdf/2603.22089v2#page=4)中，有的作者保留完整的参数范围，再放大临界区。读者既能看出不同规模网络在局部的差异，也能判断这个局部占整个参数范围的多大一段。[IEEE TKDE 的一个例子](https://arxiv.org/pdf/2106.09876v2#page=11)则把不同数据集并排放置。同一方法在各个数据集上是否都占优，可以逐一比较。
 
 配色也取决于所问的问题。第一张图中，我们只关心两条路在哪里分开，大部分边用浅灰色就够了。第二张图要反复辨认同一算法，因此各面板都沿用相同的颜色和点形。把图印成黑白，仍能循着方块和三角形找到 B 和 C。
 
-图库收录了 1,240 篇论文的 5,200 张图。最初从九种来源选了 200 张，随后按主题和质量规则增补了 5,000 张。我们统计了这些图的宽高比、着色范围和色相，按论文汇总，减少单篇论文图数过多造成的影响。另从 16 种来源选取 42 个实例，写下了[读图笔记](skills/network-figure-atlas/references/reading.json)。入选文章、图型和版本都会影响统计结果，尤其是作者稿与出版稿可能有差别。具体投稿要求仍应查阅期刊说明。
+网页展示来自 1,181 篇论文的 5,023 张图。完整索引还保留了 177 条只有 PDF 页码的记录，合计 1,240 篇论文、5,200 条图源。最初从九种来源选了 200 张，随后按主题和质量规则增补了 5,000 张。我们统计了这些图的宽高比、着色范围和色相，按论文汇总，减少单篇论文图数过多造成的影响。另从 16 种来源选取 42 个实例，写下了[读图笔记](skills/network-figure-atlas/references/reading.json)。入选文章、图型和版本都会影响统计结果，尤其是作者稿与出版稿可能有差别。具体投稿要求仍应查阅期刊说明。
 
 [统计方法与读图建议](skills/network-figure-atlas/references/figure-design.md)　·　[七种用途的配色](skills/network-figure-atlas/references/palettes.json)　·　[来源与许可](skills/network-figure-atlas/references/provenance.md)
 
@@ -72,6 +72,6 @@ python skills/network-figure-atlas/scripts/proof.py outputs/nav/plot/T21.pdf --m
 
 ## 图源和致谢
 
-5,023 条记录有外部图片地址，另 177 条定位到原文 PDF 页面。能否打开取决于原站。仓库保存图号、版本、论文出处和许可信息，第三方图稿留在原站。引用统计采用 2026 年 12 月 26 日的 Crossref 论文被引快照，无法据此推断一张图被使用了多少次。需要转载或改编时，请逐图核实原文署名及授权。
+网页从原站加载图片，加载失败时会跳过该图。只有 PDF 页码的记录仍可在读图笔记、原有收藏或完整索引中查到。仓库保存图号、版本、论文出处和许可信息，第三方图稿留在原站。引用统计采用 2026 年 12 月 26 日的 Crossref 论文被引快照，无法据此推断一张图被使用了多少次。需要转载或改编时，请逐图核实原文署名及授权。
 
 100 个 Python 模板和 500 组合成示例单独列出，未计入论文图库。选图功能参考 [AgentFigureGallery](https://github.com/Dsadd4/AgentFigureGallery)，绘图和输出检查参考 [K-Dense](https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/scientific-visualization) 与 [Nature 的作图说明](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/)，网页设计参考 [Gemini 的界面分析](https://getdesign.md/gemini/design-md)。运行 `python tools/build_pack.py --out outputs/pack --limit 5` 可将前五个模板导出为兼容 AgentFigureGallery 的示例包，去掉 `--limit 5` 则导出全部模板。

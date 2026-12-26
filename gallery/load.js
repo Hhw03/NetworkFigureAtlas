@@ -19,12 +19,10 @@ async function boot(){
  const first=new Map(priority.map((k,i)=>[k,i]));
  const all=b.map(r=>({...papers.get(r.key),...r}));
  if(new Set(all.map(r=>r.id)).size!==5200 || papers.size!==1240 || !all.every(r=>r.doi))throw Error('Index is incomplete');
- // Interleave full-text sources with PDF-only entries instead of hiding the latter.
- const direct=all.filter(r=>r.asset).sort((x,y)=>(first.get(x.id)??100)-(first.get(y.id)??100));
- const pages=all.filter(r=>!r.asset);
- direct.forEach((r,i)=>{DATA.push(r);if(i>=23&&(i-23)%8===0&&pages.length)DATA.push(pages.shift())});
- DATA.push(...pages,...templates.map(t=>({...t,file:t.id+'.py'})));
- const script=document.createElement('script');script.src='gallery/atlas.js';script.onerror=showRetry;document.body.appendChild(script)
+ // Preserve the full index for citations, old bookmarks and saved selections.
+ all.sort((x,y)=>(first.get(x.id)??100)-(first.get(y.id)??100));
+ DATA.push(...all,...templates.map(t=>({...t,file:t.id+'.py'})));
+ const script=document.createElement('script');script.src='gallery/atlas.js?v=1.1.1';script.onerror=showRetry;document.body.appendChild(script)
 }
 function showRetry(){
  const box=document.querySelector('#list');
