@@ -1,0 +1,103 @@
+{
+  "dataset": "Synthetic demonstration",
+  "sha256": "291dfdccaf69860ede4b05284588b6e94648bdb6d34cca1ea1301d88c9fd07a2",
+  "vertices": 56,
+  "edges": 255,
+  "start": "0",
+  "goal": "1",
+  "directed": false,
+  "shortest_path_count": 72,
+  "shortest_path_count_after_prefix": 1,
+  "selection": "Minimum hops with longest greedy prefix, then smallest numerical node ID.",
+  "greedy_rule": "Choose the Euclidean-nearest neighbor to the target, ties by numeric ID. Stop without a strict improvement.",
+  "shortest": [
+    "0",
+    "16",
+    "8",
+    "29",
+    "3",
+    "2",
+    "32",
+    "1"
+  ],
+  "greedy": [
+    "0",
+    "16",
+    "8",
+    "29",
+    "44",
+    "47",
+    "40",
+    "12",
+    "1"
+  ],
+  "excess_per_greedy_edge": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "fork": "29",
+  "remaining_hops_on_greedy": [
+    7,
+    6,
+    5,
+    4,
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "choices": [
+    {
+      "node": "29",
+      "distance_to_target": 0.730469261082217,
+      "hops_to_target": 4
+    },
+    {
+      "node": "44",
+      "distance_to_target": 0.5600127602162294,
+      "hops_to_target": 4
+    },
+    {
+      "node": "3",
+      "distance_to_target": 0.5880430930033955,
+      "hops_to_target": 3
+    },
+    {
+      "node": "42",
+      "distance_to_target": 0.7594613801352904,
+      "hops_to_target": 5
+    },
+    {
+      "node": "27",
+      "distance_to_target": 0.7686397492486321,
+      "hops_to_target": 4
+    },
+    {
+      "node": "25",
+      "distance_to_target": 0.7778240359798609,
+      "hops_to_target": 4
+    },
+    {
+      "node": "8",
+      "distance_to_target": 0.8250942722313614,
+      "hops_to_target": 5
+    },
+    {
+      "node": "13",
+      "distance_to_target": 0.8660448378144171,
+      "hops_to_target": 5
+    },
+    {
+      "node": "24",
+      "distance_to_target": 0.9241380650968771,
+      "hops_to_target": 5
+    }
+  ]
+}

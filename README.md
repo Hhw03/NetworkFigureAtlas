@@ -1,41 +1,77 @@
-# Network Figure Atlas · v1.0
+# Network Figure Atlas
 
-用自己的数据绘制复杂网络论文图。项目包含 5,200 条图源、1,240 篇论文、100 个 Python 绘图模板与 500 组独立的合成输入，每个模板可重放五个场景。检索和绘图在本地完成。预览论文图时才访问公开的原始资料。
+[打开图库](https://hhw03.github.io/NetworkFigureAtlas/)　·　[期刊画法](https://hhw03.github.io/NetworkFigureAtlas/#styles)　·　[配色](https://hhw03.github.io/NetworkFigureAtlas/#colours)　·　[Python 模板](https://hhw03.github.io/NetworkFigureAtlas/#templates)　·　[在 Codex 中使用](skills/network-figure-atlas/SKILL.md)
 
-![合成网络中的一次贪心绕行](examples/navigation/routes.svg)
+在一个空间网络中，一条信息从 S 传到 T 只需要 7 步。如果每个人都把信息传给自己认识的人中离 T 最近的那一个，为什么反倒走了 8 步？
 
-[查看完整演示](examples/navigation/README.md)　·　[查看任务与表头](skills/network-figure-atlas/references/templates.json)　·　[核对来源与权利](skills/network-figure-atlas/references/provenance.md)
+![同一空间网络上的两条路径，以及分叉处的八个邻居到目标的距离和最少跳数](examples/navigation/routes.svg)
 
-## 直接交给 Codex
+左图中，两条路径的前三步完全相同。到了节点 29，贪心导航选择了节点 44，而图中的最短路经过节点 3。
 
-将整个项目所在文件夹交给 Codex，或者给出 GitHub 地址。可直接复制下面这段话。
+我们把节点 29 的 8 个邻居都画在右图中。节点 44 离 T 最近，从它出发却至少还要走 4 步。节点 3 稍远，走 3 步就够了。也就是说，信息从节点 29 传到节点 44，虽然在空间上接近了目标，在网络上却仍然离目标有 4 步之遥。
 
-> 请读取 NetworkFigureAtlas 项目中的 skills/network-figure-atlas/SKILL.md，按其中的指引查看实际参考图，用我附上的数据和研究主题直接完成绘图。自动适配字段，先核对比较口径与单位。交付 SVG、PDF、PNG、可复跑的 Python 源码和引用清单。
+如果只画左图，我们可以知道信息在哪里绕了路。为了进一步了解为什么会绕路，右图把传递者当时知道的空间距离和他并不知道的网络距离放到了一起。
 
-也可以双击本地 index.html，选择喜欢的模板，点击「复制给 Codex」，粘贴后带上你的数据和主题。网页预览为 100 个模板的第一组数据，点击图片可多选。无选择时由 Codex 自动判断。网页选择只保存在当前浏览器。
+这是一个[可以重算的合成例子](examples/navigation/)。至于贪心导航在这张网络上平均多走多少步，还需考察其他起点和终点。
 
-## 安装或直接运行
+## 换一个问题，图也要跟着变
 
-只需复制完整的 `skills/network-figure-atlas`。本地安装可执行 `python install.py`，复制到用户的 `.agents/skills` 目录。加 `--project .` 可只装在当前仓库。已有同名目录会保留，不会被自动覆盖。安装脚本不访问网络。也可在本项目根目录直接使用下面的命令。
+比较近邻检索算法时，我们常把召回率和每秒查询数画在一起。下面这组模拟数据中，四种方法谁最快并不难判断。稍难回答的是，随着召回率提高，原来较慢的方法 C 在什么时候超过了 B？
+
+![两组模拟数据上的吞吐量曲线及各方法相对于 B 的吞吐量差异](examples/recall/recall.svg)
+
+下排画出了各方法相对于 B 的吞吐量变化。代表 C 的三角形第一次出现在零线上方，左图是在召回率为 99.5% 时，右图则要到 99.8%。这只是[给定的十个测量点](examples/recall/)中首次观察到的反超。两条曲线究竟在哪里相交，凭这组数据还不能确定。
+
+我们整理这份图库，起初就是想知道，别人遇到相似的问题时，选了哪几个量，怎样把它们放在一起，又舍去了哪些细节。
+
+## 用自己的数据画图
+
+可以直接把数据交给 Codex，告诉它你想比较什么。例如，附上一个含有各方法召回率和查询吞吐量的表格，再发给它这样一段话。
+
+> 请使用 https://github.com/Hhw03/NetworkFigureAtlas 中的 network-figure-atlas，读取我上传的数据。我想知道，召回率超过 99% 后，几种方法的相对表现是否发生了变化。请查找并查看相近的论文图，保留各数据集的差异。给我可编辑的 SVG、PDF、能重画这张图的 Python 代码、图注和参考图出处。
+
+有喜欢的画法，也可以先到[图库](https://hhw03.github.io/NetworkFigureAtlas/)点一下爱心。打开图卡，可以记下喜欢的地方。选好期刊和配色，再点「复制给 Codex」。粘贴时附上数据就可以了。
+
+写下一篇文章时，点「新论文」给它取个名字。「我的收藏」按原论文归类，同一篇文章的几张图会排在一起，可以查到图号和 DOI。复制提示词或一键取消收藏时，网站都会留下一份[收藏记录](https://hhw03.github.io/NetworkFigureAtlas/#history)。恢复记录会另建收藏夹，已有的选择会保留。
+
+收藏只保存在当前浏览器。换设备或换网址时，在「我的收藏」中导出当前论文的 JSON，在新页面导入即可。作图数据直接交给 Codex，无需上传到图库。
+
+## 从论文中能学到什么
+
+[Communications Physics 的几个例子](https://hhw03.github.io/NetworkFigureAtlas/#CP002)中，有的作者保留完整的参数范围，再放大临界区。读者既能看出不同规模网络在局部的差异，也能判断这个局部占整个参数范围的多大一段。[IEEE TKDE 的一个例子](https://hhw03.github.io/NetworkFigureAtlas/#TKDE011)则把不同数据集并排放置。同一方法在各个数据集上是否都占优，可以逐一比较。
+
+配色也取决于所问的问题。第一张图中，我们只关心两条路在哪里分开，大部分边用浅灰色就够了。第二张图要反复辨认同一算法，因此各面板都沿用相同的颜色和点形。把图印成黑白，仍能循着方块和三角形找到 B 和 C。
+
+图库收录了 1,240 篇论文的 5,200 张图。最初从九种来源选了 200 张，随后按主题和质量规则增补了 5,000 张。我们统计了这些图的宽高比、着色范围和色相，按论文汇总，减少单篇论文图数过多造成的影响。另从 16 种来源选取 42 个实例，写下了[读图笔记](skills/network-figure-atlas/references/reading.json)。入选文章、图型和版本都会影响统计结果，尤其是作者稿与出版稿可能有差别。具体投稿要求仍应查阅期刊说明。
+
+[统计方法与读图建议](skills/network-figure-atlas/references/figure-design.md)　·　[七种用途的配色](skills/network-figure-atlas/references/palettes.json)　·　[来源与许可](skills/network-figure-atlas/references/provenance.md)
+
+## 在本地重画
+
+下载仓库后，在根目录运行以下命令。需要 Python 3.10 或以上版本。安装脚本只复制本项目的绘图工具，遇到同名目录会保留原有安装。
 
 ```bash
 python -m pip install -r skills/network-figure-atlas/scripts/requirements.txt
+python install.py --project .
 python skills/network-figure-atlas/scripts/atlas.py doctor
-python skills/network-figure-atlas/scripts/atlas.py search "贪心导航 成本约束" --fetch --out outputs/refs
-python skills/network-figure-atlas/scripts/atlas.py auto "导航路径" --csv examples/navigation/T21.csv --id PRL001 --out outputs/nav
-python skills/network-figure-atlas/scripts/atlas.py render T06 --case 2 --out outputs/ann
+python examples/navigation/routes.py
+python examples/recall/recall.py
 ```
 
-要求 Python 3.10 以上。无网络时去掉 --fetch 即可查题录和模板。--fetch 会下载入选的原始图像或从对应 PDF 页裁图，生成本地 contact.png、review.html、matches.json 和按 DOI 去重的 references.bib。查看 preview_status 区分已取图和不可用条目。单图授权和第三方署名需要回原文核实。不要提交下载的图片、个人偏好或研究数据。
+如果只想选图或试用模板，可以直接运行下面的命令。`auto` 根据表头和题目生成初稿。遇到 `needs_mapping` 时，需要根据各列的实际含义转换数据。正文中的两幅图在初稿上又作了调整，完整代码见[导航](examples/navigation/routes.py)和[检索](examples/recall/recall.py)。
 
-auto 根据 CSV 表头和主题匹配模板，生成需要复核的草稿。任意表格的预处理、单位检查和模型选择由 Codex 结合实际任务完成。遇到 needs_mapping 时根据实际语义编写转换代码，不会悄悄切到演示数据。render 可用 --csv 代替 --case。导出同名 .py、.csv、.svg、.pdf、.png 及溯源 .json，复制生成的代码和 CSV 到任意目录即可再次执行。路径与计算均可编辑，矩阵等密集对象可能为栅格。
+```bash
+python skills/network-figure-atlas/scripts/atlas.py style "Communications Physics"
+python skills/network-figure-atlas/scripts/atlas.py palette --tag 折线图
+python skills/network-figure-atlas/scripts/atlas.py search "贪心导航 成本约束" --limit 5 --fetch --out outputs/refs
+python skills/network-figure-atlas/scripts/atlas.py auto "导航路径" --csv examples/navigation/T21.csv --venue PRL --out outputs/nav
+python skills/network-figure-atlas/scripts/proof.py outputs/nav/plot/T21.pdf --mm 170 --out outputs/review
+```
 
-## 数据范围
+去掉 `--fetch` 可以离线查题录。联网取图后，可在 `review.html` 中看候选图，在 `matches.json` 中核对取图结果。`references.bib` 按 DOI 合并。最后一条命令把图按 170 毫米宽排成彩色和灰度两版，实际使用时请换成所需栏宽。
 
-首批 200 张人工选图保留原编号，含 Communications Physics、IEEE TKDE 等九种来源。扩充的 5,000 张按关键词和质量规则筛选，依据 PMC 正文许可选择 CC BY 或 CC0 文章，配套版本锚点、图号、可读图片与校验值。自动标签用于定位，具体内容以读图为准。5,200 张不含演示图。Crossref 论文被引快照采集于 2026-12-26，按 DOI 去重。单篇被引数不等同于单张图的复用次数。项目未分发第三方论文插图。
+## 图源和致谢
 
-## 与 AgentFigureGallery 一起用
+5,023 条记录有外部图片地址，另 177 条定位到原文 PDF 页面。能否打开取决于原站。仓库保存图号、版本、论文出处和许可信息，第三方图稿留在原站。引用统计采用 2026 年 12 月 26 日的 Crossref 论文被引快照，无法据此推断一张图被使用了多少次。需要转载或改编时，请逐图核实原文署名及授权。
 
-选图和偏好设计参考 [Dsadd4/AgentFigureGallery](https://github.com/Dsadd4/AgentFigureGallery)。运行 `python tools/build_pack.py --out outputs/pack` 可在本地渲染全部 500 个演示并生成 reference_candidate_index.v1 索引。只试几个例子可加 --limit 5。兼容包只含原创模板和合成输入，论文图保留为独立的引用索引。为适配读取器设置的统一质量字段不代表审美评分。
-
-界面参考 [getdesign.md 的 Gemini 设计分析](https://getdesign.md/gemini/design-md)。代码不依赖第三方设计文件，不包含品牌标识。
+100 个 Python 模板和 500 组合成示例单独列出，未计入论文图库。选图功能参考 [AgentFigureGallery](https://github.com/Dsadd4/AgentFigureGallery)，绘图和输出检查参考 [K-Dense](https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/scientific-visualization) 与 [Nature 的作图说明](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/)，网页设计参考 [Gemini 的界面分析](https://getdesign.md/gemini/design-md)。运行 `python tools/build_pack.py --out outputs/pack --limit 5` 可将前五个模板导出为兼容 AgentFigureGallery 的示例包，去掉 `--limit 5` 则导出全部模板。

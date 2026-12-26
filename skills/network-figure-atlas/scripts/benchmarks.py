@@ -13,14 +13,14 @@ from scipy.stats import gaussian_kde, rankdata
 from scipy.spatial.distance import cdist
 
 BLUE, RED, TEAL, GOLD, PURPLE, GRAY = (
-    "#27689b",
-    "#d3593f",
-    "#168579",
-    "#d7952b",
+    "#364778",
+    "#b63048",
+    "#007a70",
+    "#ad7829",
     "#8065a4",
     "#7d8b9d",
 )
-INK, LIGHT = "#203449", "#dce3eb"
+INK, LIGHT = "#222222", "#dddddd"
 COLORS = [BLUE, RED, TEAL, GOLD, PURPLE, GRAY, "#ad5281", "#425759"]
 DIV = LinearSegmentedColormap.from_list("div", [BLUE, "#f8f8f5", RED])
 SEQ = LinearSegmentedColormap.from_list("seq", ["#f1f7f6", "#8ed0c1", "#28869d", "#193864"])
@@ -44,9 +44,9 @@ STYLE = {
     "legend.fontsize": 10.5,
     "legend.handletextpad": 0.55,
     "legend.columnspacing": 1.35,
-    "lines.linewidth": 1.9,
+    "lines.linewidth": 1.45,
     "grid.color": LIGHT,
-    "grid.linewidth": 0.65,
+    "grid.linewidth": 0.42,
     "figure.facecolor": "white",
     "axes.facecolor": "white",
     "figure.constrained_layout.h_pad": 0.09,
@@ -54,7 +54,7 @@ STYLE = {
 }
 
 
-def draw(code, rows):
+def draw(code, rows, family="default"):
     """Return a figure without writing files or changing the caller's style."""
     if code not in [f"T{i}" for i in range(71, 101)]:
         raise ValueError(f"Unknown benchmark recipe {code}")

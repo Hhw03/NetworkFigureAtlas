@@ -12,11 +12,9 @@ import matplotlib as mpl
 mpl.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
-from matplotlib.patches import FancyArrowPatch
 from matplotlib.lines import Line2D
-INK, MUTED, LIGHT = '#1b3346','#617585','#cdd9df'
-BLUE, RED, GREEN, GOLD, PURPLE, SKY = '#296499','#d45432','#108477','#d99930','#815ca4','#58aac9'
-STYLE = {'font.family':'DejaVu Sans','font.size':10,'text.color':INK,'axes.labelcolor':INK,
+INK, MUTED, LIGHT = '#222222','#2d2d2d','#cccccc'
+STYLE = {'font.family':'sans-serif','font.sans-serif':['Liberation Sans','Arial','DejaVu Sans'],'font.size':10,'text.color':INK,'axes.labelcolor':INK,
          'axes.edgecolor':MUTED,'axes.spines.right':False,'axes.spines.top':False,
          'axes.linewidth':.7,'axes.titlesize':11,'axes.titleweight':'medium','axes.titlepad':9,
          'xtick.color':INK,'ytick.color':INK,'xtick.labelsize':9,'ytick.labelsize':9,
@@ -36,9 +34,6 @@ def _xy(rows):
     x,y=_attr(rows,'x'),_attr(rows,'y')
     return {u:np.array([float(x[u]),float(y[u])]) for u in x}
 
-def _fig(h=4.5,w=7.2):
-    return plt.figure(figsize=(w,h))
-
 def _net(f,p=(.035,.115,.93,.85),equal=True):
     ax=f.add_axes(p)
     ax.axis('off')
@@ -48,22 +43,10 @@ def _net(f,p=(.035,.115,.93,.85),equal=True):
 def _edges(a,p,e,c=LIGHT,lw=1,alpha=1,z=1,ls='solid'):
     a.add_collection(LineCollection([(p[u],p[v]) for u,v in e],colors=c,linewidths=lw,alpha=alpha,zorder=z,linestyles=ls,capstyle='round'))
 
-def _dots(a,p,n,c=BLUE,s=42,z=3,rim='white',lw=.7):
+def _dots(a,p,n,c=INK,s=42,z=3,rim='white',lw=.7):
     pts=np.array([p[u] for u in n])
     if pts.size:
         return a.scatter(*pts.T,c=c,s=s,zorder=z,edgecolors=rim,linewidths=lw)
-
-def _arrow(a,p,q,c=MUTED,lw=.95,rad=0,trim=6,ms=9,alpha=1,z=2):
-    a.add_patch(FancyArrowPatch(p,q,arrowstyle='-|>',shrinkA=trim,shrinkB=trim,
-        color=c,linewidth=lw,mutation_scale=ms,connectionstyle=f'arc3,rad={rad}',alpha=alpha,zorder=z))
-
-def _label(a,u,pt,c='white',s=8):
-    a.text(*pt,str(u),ha='center',va='center',color=c,fontsize=s,zorder=6,weight='medium')
-
-# Use T21's projection, drawing helpers and palette. The black branch is shared.
-BLUE, RED = '#1c6195', '#c74c24'
-BG = '#95a6b3'
-GRAY = '#d5dfe5'
 
 def analyze(source):
     with source.open(encoding='utf-8-sig',newline='') as handle:
@@ -116,54 +99,41 @@ def analyze(source):
     return g,p,d,h,result
 
 def draw_routes(g,p,d,h,r):
-    f=_fig(3.93,7.45)
-    a=_net(f,[.003,.106,.487,.811])
-    b=f.add_axes([.574,.257,.405,.572])
+    # For this one case, keep spatial coordinates and number the two alternatives.
+    f=plt.figure(figsize=(7.1,3.34))
+    a=_net(f,[.02,.106,.445,.842])
+    b=f.add_axes([.607,.217,.367,.666])
     gr,sp=r['greedy'],r['shortest']
     s,t,root=gr[0],gr[-1],r['fork']
     ix=gr.index(root)
     left,right=gr[ix+1],sp[ix+1]
+    hot,base='#B1333E','#1A1A1A'
     a.set(xlim=(-.045,1.052),ylim=(-.04,1.049))
-    for x,label,txt in [(.026,'a','Routes on a synthetic network'),(.534,'b',f'Choices at node {root}')]:
-        f.text(x,.946,label,fontsize=12,weight='bold',va='center')
-        f.text(x+.037,.946,txt,fontsize=10.5,va='center',weight='medium')
-    _edges(a,p,g.edges,GRAY,.6)
-    _dots(a,p,g,BG,13,lw=.42)
-    # Arrows identify travel direction only. The graph is undirected.
-    for nodes,col,marker in [(gr[:ix+1],INK,'o'),(sp[ix:],BLUE,'s'),(gr[ix:],RED,'o')]:
-        for u,v in zip(nodes,nodes[1:]):
-            _edges(a,p,[(u,v)],'white',3.6,z=3.5)
-            _edges(a,p,[(u,v)],col,1.95,z=4)
-            if np.linalg.norm(p[u]-p[v])>.128:
-                tip=p[u]*.39+p[v]*.61
-                _arrow(a,p[u],tip,col,1.0,trim=0,ms=9.4,z=4.2)
-        for u in nodes[1:-1]:
-            a.scatter(*p[u],marker=marker,s=36,facecolor=col,edgecolor='white',linewidth=.65,zorder=4.5)
-    colors={s:INK,t:INK,root:INK,left:RED,right:BLUE}
-    def selected(ax,node,xy,label):
-        col=colors[node]
-        sz=203 if ax is b or node in (s,t) else (80 if node==right else 127)
-        ax.scatter(*xy,s=sz,c=col,marker='s' if node==right else 'o',ec='white',lw=.65,zorder=5)
-        _label(ax,label,xy,s=(7.2 if len(label)>1 else 8.2) if sz>160 else 6.5)
-    for u in [s,t,root,left,right]:
-        selected(a,u,p[u],{s:'S',t:'T'}.get(u,u))
-    xy={u:(d[u],h[u]) for u in [root,*g[root]]}
-    b.set(xlim=(.512,.96),ylim=(2.68,5.32),xticks=[.55,.65,.75,.85,.95],
+    for x,label in [(.015,'a'),(.512,'b')]:
+        f.text(x,.925,label,fontsize=12,weight='bold')
+    _edges(a,p,g.edges,'#bebfc0',.48)
+    _dots(a,p,g,'#838687',11,lw=.38)
+    for nodes,col,mark,ls in [(sp,base,'s','-'),(gr[ix:],hot,'o','--')]:
+        arr=np.array([p[u] for u in nodes])
+        a.plot(*arr.T,'-',c='white',lw=3,zorder=3)
+        a.plot(*arr.T,ls=ls,marker=mark,ms=4.2,mew=.52,mec='white',c=col,lw=1.6,zorder=4)
+    for u,tag in [(s,'S'),(t,'T'),(root,root),(left,left),(right,right)]:
+        xy=p[u]
+        a.scatter(*xy,s=134 if u!=right else 95,c=hot if u==left else base,
+             marker='s' if u==right else 'o',ec='white',lw=.6,zorder=6)
+        a.text(*xy,str(tag),va='center',ha='center',color='white',size=7.15,zorder=7)
+    b.set(xlim=(.522,.955),ylim=(2.68,5.45),xticks=[.55,.65,.75,.85,.95],
           yticks=[3,4,5],xlabel='Euclidean distance to T',ylabel='Minimum hops to T')
-    b.set_axisbelow(True)
-    b.grid(axis='y',lw=.6,color=GRAY)
-    _dots(b,xy,[u for u in g[root] if u not in (left,right)],BG,s=13,lw=.42)
-    for u,col in [(left,RED),(right,BLUE)]:
-        _arrow(b,xy[root],xy[u],col,1.5,trim=10.75 if u==right else 9.0,ms=10,z=4)
-    for u in [root,left,right]:
-        selected(b,u,xy[u],u)
-    b.annotate('Current',xy[root],xytext=(0,13),textcoords='offset points',ha='center',size=8,color=INK)
-    for u,dy in [(left,13),(right,13)]:
-        b.annotate(f'{d[u]:.3f}',xy[u],xytext=(-3 if u==right else 0,dy),textcoords='offset points',ha='center',size=8,color=colors[u])
-    labels=[(INK,'o',f'Shared first {ix} hops'),(BLUE,'s',f'Shortest path ({len(sp)-1} hops)'),(RED,'o',f'Greedy routing ({len(gr)-1} hops)')]
-    handles=[Line2D([],[],color=c,marker=m,ms=5,lw=1.8,label=label) for c,m,label in labels]
-    f.legend(handles=handles,ncols=3,loc='lower center',bbox_to_anchor=(.5,.018),
-             borderaxespad=0,columnspacing=1.85,handlelength=2.1,handletextpad=.65)
+    b.set_title('Neighbors of node '+str(root),size=9.4,pad=4)
+    for u in g[root]:
+        if u not in (left,right):b.plot(d[u],h[u],'o',color='#8e9091',markersize=4.6,mew=0)
+    for u,col,marker in [(left,hot,'o'),(right,base,'s')]:
+        b.plot(d[u],h[u],marker=marker,color=col,ms=5)
+        b.annotate(f'{u}  ({d[u]:.3f}, {h[u]})',(d[u],h[u]),xytext=(6,5),
+                   textcoords='offset points',size=8.25,color=col)
+    handles=[Line2D([],[],color=base,marker='s',ms=4.1,lw=1.45,label=f'Shortest path ({len(sp)-1} hops)'),
+             Line2D([],[],color=hot,marker='o',ls='--',ms=4.1,lw=1.45,label=f'Greedy routing ({len(gr)-1} hops)')]
+    f.legend(handles=handles,ncols=2,loc='lower center',bbox_to_anchor=(.5,-.013),columnspacing=2.7)
     return f
 
 if __name__=='__main__':

@@ -10,17 +10,16 @@ from matplotlib.patches import Rectangle
 
 # 修改这一组参数可统一更换字体、颜色与线宽
 ink, blue, red, green, gold, purple = (
-    "#213548",
-    "#2865AC",
-    "#D95843",
-    "#188777",
-    "#DC9933",
-    "#7958A8",
+    "#202020",
+    "#2b5c89",
+    "#b7433a",
+    "#168373",
+    "#b48421",
+    "#725695",
 )
 colors = [blue, red, green, purple, gold, ink]
-mpl.rcParams.update(
-    {
-        "font.family": "DejaVu Sans",
+STYLE = {
+        "font.family":"sans-serif", "font.sans-serif":["Liberation Sans","Arial","DejaVu Sans"],
         "font.size": 10,
         "axes.edgecolor": ink,
         "axes.labelcolor": ink,
@@ -30,17 +29,16 @@ mpl.rcParams.update(
         "axes.linewidth": 0.85,
         "axes.spines.right": False,
         "axes.spines.top": False,
-        "lines.linewidth": 1.7,
+        "lines.linewidth": 1.3,
         "legend.frameon": False,
         "legend.fontsize": 9,
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
         "axes.titlelocation": "left",
-        "axes.titleweight": "bold",
+        "axes.titleweight": "normal",
         "axes.titlesize": 11,
         "axes.titlepad": 11,
     }
-)
 
 
 def T01(rows):
@@ -49,54 +47,46 @@ def T01(rows):
         for k in ("u", "v"):
             if groups.setdefault(r[k], r["group_" + k]) != r["group_" + k]:
                 raise ValueError("同一节点的社团标记不一致")
-    nodes = sorted(groups, key=lambda x: (groups[x], str(x)))
-    ids = {x: i for i, x in enumerate(nodes)}
-    labs = sorted(set(groups.values()))
-    group = np.array([labs.index(groups[x]) for x in nodes])
-    n = len(nodes)
-    pal = [colors[k % len(colors)] for k in range(len(labs))]
-    xy = np.empty((n, 2))
-    rng = np.random.default_rng(19)
-    # 固定社团中心，按向日葵螺旋安排社团内节点，避免随机遮挡
-    for k in range(len(labs)):
-        a = 2 * np.pi * k / len(labs) + np.pi / 2
-        jj = np.where(group == k)[0]
-        t = np.arange(len(jj)) + 0.5
-        rad = min(0.71, 2.4 / len(labs)) * np.sqrt(t / len(jj))
-        xy[jj] = [np.cos(a), np.sin(a)] + np.column_stack(
-            [np.cos(t * 2.4), np.sin(t * 2.4)]
-        ) * rad[:, None]
-    f, (a, b) = plt.subplots(1, 2, figsize=(7.3, 3.55), layout="constrained")
-    for r in rows:
-        i, j = ids[r["u"]], ids[r["v"]]
-        linked = group[i] == group[j]
-        c = pal[group[i]] if linked else ink
-        a.plot(*xy[[i, j]].T, color=c, lw=0.8, alpha=0.34 if linked else 0.44)
-        b.scatter([i, j], [j, i], s=max(2, 11500 / n**2), color=c, marker="s", lw=0)
-    a.scatter(*xy.T, c=[pal[k] for k in group], s=55, ec="white", lw=0.85, zorder=3)
-    a.axis("off")
+    import networkx as nx
+    # Use edges alone for layout. Group assignments only affect colour and matrix order.
+    G = nx.Graph()
+    G.add_nodes_from(sorted(groups))
+    G.add_edges_from(sorted(tuple(sorted([r["u"],r["v"]])) for r in rows))
+    pos=nx.spring_layout(G,seed=39,iterations=220,weight=None)
+    labs=sorted(set(groups.values()))
+    nodes=sorted(G,key=lambda u:(groups[u],-G.degree(u),u))
+    pal=[colors[k%len(colors)] for k in range(len(labs))]
+    group={u:labs.index(groups[u]) for u in G}
+    f,(a,b)=plt.subplots(1,2,figsize=(7,3.32),width_ratios=[1.1,1],layout="constrained")
     a.set_aspect("equal")
-    a.margins(0.08)
-    for k, c in enumerate(pal):
-        j = np.where(group == k)[0]
-        b.add_patch(
-            Rectangle(
-                (j[0] - 0.5, j[0] - 0.5),
-                len(j),
-                len(j),
-                fill=False,
-                ec=c,
-                lw=1.35,
-                clip_on=False,
-            )
-        )
-    b.set(xlim=(-0.5, n - 0.5), ylim=(n - 0.5, -0.5), aspect="equal")
-    b.axis("off")
-    a.set_title("a   Community structure")
-    b.set_title("b   Adjacency matrix")
+    a.axis("off")
+    a.add_collection(LineCollection([(pos[u],pos[v]) for u,v in G.edges],linewidths=.56,colors="#979797",alpha=.68))
+    for i,lab in enumerate(labs):
+        members=[u for u in G if groups[u]==lab]
+        a.scatter(*np.array([pos[u] for u in members]).T,s=29,c=pal[i],lw=.45,edgecolor='white',zorder=3)
+    a.margins(.055)
+    n=len(nodes)
+    mat=nx.to_numpy_array(G,nodelist=nodes)
+    row,col=np.nonzero(mat)
+    block=np.array([group[u] for u in nodes])
+    b.set_aspect("equal")
+    b.set(xlim=(-.5,n-.5),ylim=(n-.5,-.5))
+    b.scatter(col,row,s=max(.07,(155/n)**2),marker='s',lw=0,c=[pal[block[i]] if block[i]==block[j] else ink for i,j in zip(row,col)])
+    limits=np.cumsum([0]+[int(sum(block==i)) for i in range(len(labs))])-.5
+    for t in limits[1:-1]:
+        b.axhline(t,lw=.46,c='#999999')
+        b.axvline(t,lw=.46,c='#999999')
+    cent=(limits[1:]+limits[:-1])/2
+    b.set_xticks(cent,labs,rotation=45 if max(map(len,labs))>4 else 0)
+    b.set_yticks(cent,labs)
+    b.tick_params(length=0)
+    for labels in [b.get_xticklabels(),b.get_yticklabels()]:
+        for tick,c in zip(labels,pal):tick.set_color(c)
+    b.spines[:].set_visible(True)
+    b.spines[:].set_linewidth(.55)
+    for ax,letter in [(a,'a'),(b,'b')]:
+        ax.text(-.08,1.03,letter,transform=ax.transAxes,weight='bold',fontsize=12)
     return f
-
-
 
 def T02(rows):
     f, a = plt.subplots(figsize=(6.4, 4.0), layout="constrained")
@@ -187,7 +177,7 @@ def T04(rows):
         j = np.where(n == L)[0]
         j = j[np.argsort(p[j])]
         kw = dict(
-            color=colors[k % 6],
+            color=[ink,red,blue,green,purple,gold][k%6],
             marker="os^Dvp"[k % 6],
             ms=4,
             mfc="white",
@@ -198,9 +188,9 @@ def T04(rows):
         b.plot((p[j] - pc) * L**inv_nu, m[j] * L**beta_nu, **kw)
     a.axvline(pc, lw=1, color=ink, ls=":", zorder=0)
     a.set(xlabel="$p$", ylabel="$m$")
-    a.set_title("a   Raw curves")
+    a.set_title("(a)",loc="left",pad=5)
     b.set(xlabel=r"$(p-p_c)L^{1/\nu}$", ylabel=r"$mL^{\beta/\nu}$")
-    b.set_title("b   Scaling collapse")
+    b.set_title("(b)",loc="left",pad=5)
     a.legend(loc="upper left", fontsize=8)
     return f
 
@@ -236,8 +226,7 @@ def T05(rows):
     ax.legend(loc="upper left")
     ax.set_ylabel("Giant component fraction")
     b.axhline(0, color=ink, lw=0.85)
-    b.fill_between(a, lo - y, hi - y, color=blue, alpha=0.16, lw=0)
-    b.plot(a, m - y, "o-", ms=3, c=blue, lw=1)
+    b.errorbar(a,m-y,yerr=[m-lo,hi-m],fmt="o",mfc="white",ms=3.3,c=red,elinewidth=.7,capsize=1.4)
     b.set(xlabel="Mean degree", ylabel="Residual")
     for panel in (ax, b):
         panel.axvline(1, ls="--", color="#768291", lw=0.9, zorder=0)
@@ -245,54 +234,41 @@ def T05(rows):
 
 
 
-def T06(rows):
-    datasets = list(dict.fromkeys(r["dataset"] for r in rows))
-    names = list(dict.fromkeys(r["method"] for r in rows))
-    f, axes = plt.subplots(
-        1,
-        len(datasets),
-        figsize=(3.65 * len(datasets), 3.6),
-        sharey=True,
-        squeeze=False,
-        layout="constrained",
-    )
-    f.get_layout_engine().set(wspace=0.08)
-    for a, ds in zip(axes[0], datasets):
+def T06(rows,family="default"):
+    datasets=list(dict.fromkeys(r["dataset"] for r in rows))
+    methods=list(dict.fromkeys(r["method"] for r in rows))
+    points=[(float(r["recall"]),float(r["qps"])) for r in rows]
+    if not all(0<=x<=1 and y>0 and np.isfinite(y) for x,y in points):
+        raise ValueError("Require recall in [0,1] and positive finite throughput")
+    # The error rate separates 99%, 99.5% and 99.9%; retain every measured point.
+    use_tail=family in ("default","benchmark") and all(.5<=x<1 for x,_ in points) and max(x for x,_ in points)>=.99
+    f,axs=plt.subplots(1,len(datasets),figsize=(3.3*len(datasets),2.85),sharex=True,sharey=True,squeeze=False,layout='constrained')
+    handles={}
+    for i,(a,ds) in enumerate(zip(axs[0],datasets)):
+        for j,m in enumerate(methods):
+            pts=sorted(xy for r,xy in zip(rows,points) if r["dataset"]==ds and r["method"]==m)
+            if not pts:continue
+            x,y=map(np.array,zip(*pts))
+            h,=a.plot(1-x if use_tail else x,y,marker="os^DvP"[j%6],ms=[4.3,3.6,4.3,4.9,4.3,4.3][j%6],lw=1.25,mew=1.00,
+                      ls=['-',(0,(4,2)),(0,(6,2,1,2)),(0,(1.3,1.45)),'-','--'][j%6],
+                      c=[ink,"#B43D46","#098374","#344387",purple,gold][j%6],
+                      mfc=["white","#B43D46","white","white","white","white"][j%6],
+                      zorder=[5,6,4,3,7,8][j%6],label=m)
+            handles[m]=h
         a.set_yscale("log")
-        for j, name in enumerate(names):
-            pts = sorted(
-                (float(r["recall"]), float(r["qps"]))
-                for r in rows
-                if r["dataset"] == ds and r["method"] == name
-            )
-            if not pts:
-                continue
-            if any(not 0 <= r <= 1 or q <= 0 for r, q in pts):
-                raise ValueError("recall 应在 0 到 1 之间，qps 应为正数")
-            a.plot(
-                *zip(*pts),
-                marker="os^Dvp"[j % 6],
-                ms=4.7,
-                label=name,
-                color=colors[j % 6],
-                mfc="white"
-            )
-        a.set_title(ds)
-        a.set_xlabel("Recall@10")
-        a.xaxis.set_major_formatter(mpl.ticker.PercentFormatter(1, 0))
-        a.grid(axis="y", alpha=0.2)
-        a.axvline(0.99, color=ink, alpha=0.55, lw=1, ls="--")
-    axes[0, 0].set_ylabel("Queries per second")
-    handle = {s: h for ax in axes[0] for h, s in zip(*ax.get_legend_handles_labels())}
-    f.legend(
-        handle.values(),
-        handle.keys(),
-        loc="outside lower center",
-        ncols=min(4, len(names)),
-    )
+        a.set_title(ds,loc="center",fontsize=10,pad=5)
+        a.set_xlabel("$1-$Recall@10" if use_tail else "Recall@10")
+        if use_tail:a.set_xscale("log")
+        else:a.xaxis.set_major_formatter(mpl.ticker.PercentFormatter(1,decimals=None))
+        if min(x for x,_ in points)<.99<max(x for x,_ in points):
+            a.axvline(.01 if use_tail else .99,color="#777777",lw=.7,ls=(0,(3,3)),zorder=0)
+        a.tick_params(which="both",direction="in",right=True,top=True)
+        a.spines[:].set_visible(True)
+        a.margins(x=.055,y=.09)
+    if use_tail:axs[0,0].invert_xaxis()
+    axs[0,0].set_ylabel("Queries per second")
+    f.legend([handles[m] for m in methods],methods,ncols=min(4,len(methods)),loc="outside upper center",handlelength=1.7)
     return f
-
-
 
 def T07(rows):
     D, M = [list(dict.fromkeys(r[k] for r in rows)) for k in ("dataset", "method")]
@@ -306,39 +282,21 @@ def T07(rows):
         figsize=(max(5, 0.88 * len(M) + 1.6), max(3.6, 0.4 * len(D) + 1.1)),
         layout="constrained",
     )
-    cm = LinearSegmentedColormap.from_list(
-        "sea", ["#f4f8f7", "#9bdacc", "#299692", "#123c5e"]
-    )
-    m = a.imshow(A, aspect="auto", cmap=cm)
-    for i, j in np.ndindex(A.shape):
-        z = A[i, j]
-        if not np.isfinite(z):
-            continue
-        win = z == np.nanmax(A[i])
-        a.text(
-            j,
-            i,
-            f"{z:.3f}",
-            ha="center",
-            va="center",
-            color="white" if m.norm(z) > 0.56 else ink,
-            weight="bold" if win else "normal",
-        )
-        if win:
-            a.add_patch(
-                Rectangle(
-                    (j - 0.469, i - 0.445), 0.938, 0.89, fill=False, ec=gold, lw=2
-                )
-            )
-    a.set_xticks(range(len(M)), M)
+    # Use ink weight for the row maximum. Avoid a rainbow behind three-digit scores.
+    a.set(xlim=(-.5,len(M)-.5),ylim=(len(D)-.5,-.5))
+    for i,j in np.ndindex(A.shape):
+        val=A[i,j]
+        best=np.isfinite(val) and val==np.nanmax(A[i])
+        if best:a.add_patch(Rectangle((j-.48,i-.43),.96,.86,color="#dceae7",lw=0))
+        a.text(j,i,f"{val:.3f}" if np.isfinite(val) else "–",ha="center",va="center",
+               color=ink if best else "#484848",weight="bold" if best else "normal")
+    a.set_xticks(range(len(M)),M)
     a.xaxis.tick_top()
-    a.set_yticks(range(len(D)), D)
-    a.tick_params(length=0, pad=7)
+    a.set_yticks(range(len(D)),D)
+    a.tick_params(length=0,pad=6)
     a.spines[:].set_visible(False)
-    f.colorbar(m, ax=a, pad=0.04, label="Score")
+    for i in [-.5,len(D)-.5]:a.axhline(i,color=ink,lw=.85,clip_on=False)
     return f
-
-
 
 def T08(rows):
     f, axes = plt.subplots(1, 3, figsize=(8.4, 3), layout="constrained")
@@ -388,8 +346,8 @@ def T09(rows):
     if np.any(np.diff(t) <= 0):
         raise ValueError("时间值不能重复")
     f, a = plt.subplots(figsize=(6.6, 3.75), layout="constrained")
-    a.fill_between(t, c, d, where=d > c, color="#f8d9d1", interpolate=True, lw=0)
-    for v, col, m, l in [(d, red, "o", "Demand"), (c, blue, "s", "Capacity")]:
+    a.margins(x=.04,y=.12)
+    for v, col, m, l in [(d, red, "o", "Demand"), (c, ink, "s", "Capacity")]:
         a.plot(t, v, color=col, marker=m, mfc="white", ms=4.3, label=l)
     gap = d - c
     rising = np.flatnonzero((gap[:-1] < 0) & (gap[1:] >= 0))
@@ -400,7 +358,7 @@ def T09(rows):
         a.axvline(cross, color=ink, ls="--", lw=1, zorder=0)
         a.plot(cross, v, "o", color=ink, ms=6)
         a.annotate(
-            f"t = {cross:.2f}",
+            f"$t_\\times \\simeq {cross:.2f}$",
             (cross, v),
             xytext=(8, -25),
             textcoords="offset points",
@@ -432,19 +390,22 @@ def T10(rows):
         )
         lo, hi = np.quantile(means, [0.025, 0.975])
         a.scatter(
-            x, y + rng.uniform(-0.18, 0.18, len(x)), s=12, alpha=0.28, color=blue, lw=0
+            x, y + rng.uniform(-0.18, 0.18, len(x)), s=12, alpha=0.48, color="#929292", lw=0
         )
         a.plot([lo, hi], [y, y], color=ink, lw=2.7)
         a.scatter(x.mean(), y, c=red, s=55, marker="D", ec="white", zorder=4)
     a.set_yticks(range(len(groups)), groups)
     a.invert_yaxis()
     a.set_xlabel("Paired score difference  (full − ablated)")
-    a.set_title("Mean effect and 95% bootstrap interval")
+    a.set_title("Mean difference (95% bootstrap CI)",fontsize=10,pad=7)
     a.spines["left"].set_visible(False)
     a.tick_params(axis="y", length=0)
     return f
 
 
 
-def draw(code, rows):
-    return {'T01': T01, 'T02': T02, 'T03': T03, 'T04': T04, 'T05': T05, 'T06': T06, 'T07': T07, 'T08': T08, 'T09': T09, 'T10': T10}[code](rows)
+def draw(code, rows, family="default"):
+    if code not in {f"T{i:02d}" for i in range(1,11)}:raise ValueError(code)
+    with mpl.rc_context(STYLE):
+        if code=='T06':return T06(rows,family)
+        return globals()[code](rows)

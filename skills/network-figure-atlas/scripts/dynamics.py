@@ -12,20 +12,20 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
-B = "#2069A9"
-R = "#CF552B"
-T = "#138478"
-V = "#7854A1"
-K = "#213445"
-G = "#657B8A"
+B = "#1f425e"
+R = "#b73738"
+T = "#00867c"
+V = "#986819"
+K = "#212121"
+G = "#666666"
 C = [B, R, T, V]
 CM = LinearSegmentedColormap.from_list(
     "water", ["#f5f9fc", "#c3e5e7", "#5ab6b5", "#197d99", "#163e74", "#20233f"]
 )
 STYLE = {
-    "font.family": "DejaVu Sans",
+    "font.family": "STIXGeneral",
     "font.size": 10.5,
-    "mathtext.fontset": "dejavusans",
+    "mathtext.fontset": "stix",
     "axes.labelsize": 11.5,
     "axes.titlesize": 11.5,
     "axes.titleweight": "medium",
@@ -42,7 +42,7 @@ STYLE = {
     "ytick.color": K,
     "axes.linewidth": 0.85,
     "axes.labelpad": 5.0,
-    "lines.linewidth": 1.9,
+    "lines.linewidth": 1.35,
     "lines.markersize": 4.0,
     "svg.fonttype": "none",
     "pdf.fonttype": 42,
@@ -52,8 +52,8 @@ STYLE = {
     "axes.grid": False,
     "legend.handlelength": 2.2,
     "legend.handletextpad": 0.65,
-    "xtick.direction": "out",
-    "ytick.direction": "out",
+    "xtick.direction": "in",
+    "ytick.direction": "in",
     "xtick.major.pad": 4,
     "ytick.major.pad": 4,
     "figure.constrained_layout.h_pad": 0.09,
@@ -127,7 +127,7 @@ def _note(ax, message, x=0.04, y=0.94, ha="left", color=K):
     ax.text(x, y, message, ha=ha, va="top", transform=ax.transAxes, fontsize=10, color=color)
 
 
-def draw(code, rows):
+def draw(code, rows, family="default"):
     """Build a Matplotlib Figure from a recipe code such as T41 and CSV rows."""
     with mpl.rc_context(STYLE):
         return _draw(int(str(code).replace("T", "")), list(rows))
@@ -147,7 +147,7 @@ def _draw(i, rows):
         fig, a = _panels()
     if i == 41:
         x, n = cols("degree count")
-        a.loglog(x, n / n.sum(), ".", color="#92B7CF", ms=5, label="Individual degrees")
+        a.loglog(x, n / n.sum(), ".", color="#929699", ms=5, label="Individual degrees")
         edges = np.unique(np.round(np.geomspace(1, x.max() + 1, 26)))
         counts = np.histogram(x, bins=edges, weights=n)[0]
         centers = np.sqrt(edges[:-1] * (edges[1:] - 1))

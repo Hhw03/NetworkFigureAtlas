@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
 
+import venue
+import paper
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "references"
 GROUPS = """网络导航 贪婪导航 贪心导航 路径选择 贪心路由 导航 贪心 路由 navigability navigation greedy routing
@@ -96,7 +98,7 @@ def rank(pool, query, prefs, count, venue=None, likes=False):
         pref = prefs.get(r["id"],{})
         if pref.get("vote")=="reject" or (likes and pref.get("vote")!="like"):
             continue
-        if venue and venue.lower() not in (r["venue"]+" "+r.get("sourceVenue","")).lower():
+        if venue and venue.casefold()!=r["venue"].casefold():
             continue
         s = " ".join([r["title"],*r["tags"]]).lower()
         full = " ".join([s,r["id"],r.get("paper",""),r.get("category",""),r.get("doi",""),
@@ -162,6 +164,8 @@ def dump(p,d):
     p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 def search(args):
+    if args.preferences and not args.venue:
+        args.venue=load(Path(args.preferences)).get("targetVenue") or None
     prefs=preferences(args.preferences)
     all_t=templates()
     if args.id:
@@ -170,18 +174,42 @@ def search(args):
         except KeyError as e:raise SystemExit(f"Unknown figure ID {e}") from e
         refs=[r for r in found if "key" in r]; ts=[r for r in found if "module" in r]
     else:
-        refs=[] if args.templates else rank(gallery(),args.task,prefs,args.limit,args.venue,args.likes)
+        refs=[] if args.templates else rank(gallery(),args.task,prefs,args.limit,venue.resolve(args.venue),args.likes)
         ts=rank(all_t,args.task,prefs,args.limit if args.templates else min(args.limit,4),likes=args.likes)
+    # A target journal can supply layout examples even when the topic is absent.
+    # Literal search filters stay exact. This fallback belongs to auto only.
+    if getattr(args,"allow_fallback",False) and args.venue and not refs and not args.id:
+        name=venue.resolve(args.venue)
+        allrows=list(gallery())
+        wanted=venue.GUIDES.get(name,[None,None,""])[2].split()
+        layout=[r for r in allrows if r["id"] in wanted and prefs.get(r["id"],{}).get("vote")!="reject"]
+        if layout:
+            # Prefer a quantitative comparison when the target is an evaluation.
+            bench=any(w in args.task.lower() for w in ["recall","qps","吞吐","召回","精度","检索","算法","评测"])
+            layout.sort(key=lambda r:(0 if bench and any(x in " ".join([r["title"],*r["tags"]]) for x in ("对比","评估","性能","误差","分布")) else 1,wanted.index(r["id"])))
+            layout[0]["role"]="target_layout_only"
+            refs.append(layout[0])
+        other=rank(allrows,args.task,prefs,4-len(refs))
+        for r in other:r["role"]="cross_venue_topic"
+        refs.extend(other)
+        print("目标来源缺少同题样图。版式和跨来源的主题参考分列。")
     for r in refs+ts:
         if r["id"] in prefs:r["preference"]=prefs[r["id"]]
     for r in refs:
         r["cite"]=citation(r)
         r["preview_status"]="links_only"
-        print(r["id"],r["title"],r["venue"],r["year"],"Fig.",r["fig"],r["source"])
+        print(r["id"],r["title"],r["venue"],r["year"],"Fig.",r["fig"],r["source"],r.get("role",""))
     for r in ts:
         print(r["id"],r["title"]," | ",",".join(r["fields"]))
     if not refs and not ts:
         print("无匹配。可使用两个关键词重试，或按编号检索。")
+    if args.venue and not args.templates:
+        name=venue.resolve(args.venue)
+        profile=venue.profiles(gallery())[name]
+        print(name,profile["advice"])
+        if args.out:
+            Path(args.out).mkdir(parents=True,exist_ok=True)
+            dump(Path(args.out)/"venue.json",dict(venue=name,**profile))
     if args.fetch and len(refs)>20:
         raise SystemExit("Select at most 20 references for a preview.")
     if args.fetch and not args.out:
@@ -207,6 +235,8 @@ def search(args):
         for r in refs+ts:
             pic='<a href="'+esc(r["preview"])+'"><img src="'+esc(r["preview"])+'"></a>' if "preview" in r else ""
             descr='<a href="'+esc(r["source"])+'">原图与图注 ↗</a><br>'+esc(r["cite"]) if "cite" in r else esc(r["desc"])+"<br>"+esc(", ".join(r["fields"]))
+            if "role" in r:
+                descr=("<b>"+{"target_layout_only":"仅参考目标来源的版式","cross_venue_topic":"跨来源的同题参考"}[r["role"]]+"</b><br>")+descr
             body.append("<article>"+pic+"<h3>"+esc(r["id"]+" · "+r["title"])+"</h3><small>"+descr+"</small></article>")
         (target/"review.html").write_text("".join(body)+"</main>",encoding="utf-8")
 
@@ -232,8 +262,9 @@ def dataset(group):
 def sample(t,case):
     return dataset(t["group"])[t["id"]+"_"+str(case)]
 
-def recipe(t):
+def recipe(t, family="default"):
     base=(ROOT/"scripts"/(t["module"]+".py")).read_text(encoding="utf-8")
+    base+="\n"+(ROOT/"scripts"/"paper.py").read_text(encoding="utf-8")+"\nFAMILY="+repr(family)+"\n"
     main='''
 if __name__ == "__main__":
     import csv, sys
@@ -246,7 +277,7 @@ if __name__ == "__main__":
         rows=list(csv.DictReader(fh))
     if not rows or not set(EXPECTED).issubset(rows[0]):
         raise SystemExit("Required CSV columns: "+", ".join(EXPECTED))
-    fig=draw(TEMPLATE,rows)
+    fig=finish(draw(TEMPLATE,rows,FAMILY),FAMILY)
     mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42})
     for ext in ("png","pdf","svg"):
         fig.savefig(str(out)+"."+ext,dpi=240,bbox_inches="tight",pad_inches=.1)
@@ -262,7 +293,8 @@ def render(args):
     t=next((t for t in templates() if t["id"]==args.template.upper()),None)
     if not t:raise SystemExit("Unknown template. Use T01 through T100.")
     code=t["id"]
-    raw=Path(args.csv).read_text(encoding="utf-8-sig") if args.csv else sample(t,args.case)
+    original=Path(args.csv).read_bytes() if args.csv else sample(t,args.case).encode("utf-8")
+    raw=original.decode("utf-8-sig")
     rows=list(csv.DictReader(io.StringIO(raw)))
     if not rows or not set(t["fields"]).issubset(rows[0]):
         raise SystemExit("Required CSV columns: "+", ".join(t["fields"]))
@@ -272,17 +304,29 @@ def render(args):
         raise SystemExit("Use a separate output directory so input CSV is not overwritten.")
     with mpl.rc_context():
         mod=importlib.import_module(t["module"])
-        fig=mod.draw(code,rows)
+        name=venue.resolve(getattr(args,"venue",None))
+        family=venue.family(name)
+        fig=paper.finish(mod.draw(code,rows,family),family)
+        if code=="T06" and args.csv:
+            depth=getattr(args,"recall_k",None)
+            if depth is not None and depth<1:raise SystemExit("--recall-k must be positive")
+            metric="Recall" if depth is None else "Recall@"+str(depth)
+            for ax in fig.axes:ax.set_xlabel(ax.get_xlabel().replace("Recall@10",metric))
+        if name:
+            dump(target/"venue.json",dict(venue=name,**venue.profiles(gallery())[name]))
         mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42})
         for ext in ("png","pdf","svg"):
             fig.savefig(path(ext),dpi=240,bbox_inches="tight",pad_inches=.1)
         plt.close(fig)
-    path("csv").write_text(raw,encoding="utf-8")
-    path("py").write_text(recipe(t),encoding="utf-8")
+    path("csv").write_bytes(original)
+    source=recipe(t,family)
+    if code=="T06" and args.csv:
+        source=source.replace('Recall@10',metric)
+    path("py").write_text(source,encoding="utf-8")
     origin="user_csv" if args.csv else "synthetic_demo"
-    dump(path("json"),dict(template=code,title=t["title"],source=origin,
+    dump(path("json"),dict(template=code,title=t["title"],source=origin,venue=name,design_family=family,
         scenario=None if args.csv else t["scenarios"][args.case-1],input_rows=len(rows),fields=t["fields"],
-        input_sha256=hashlib.sha256(path("csv").read_bytes()).hexdigest(),assumptions=t["desc"]))
+        input_sha256=hashlib.sha256(path("csv").read_bytes()).hexdigest(),assumptions=t["desc"].replace("Recall@10",metric) if code=="T06" and args.csv else t["desc"]))
     print(code,origin,t["title"],target)
 
 def doctor(args):
@@ -295,7 +339,14 @@ def doctor(args):
         for case in range(1,6):
             rows=csv.reader(io.StringIO(sample(t,case)))
             assert next(rows)==t["fields"] and next(rows)
-    print("OK: 5200 figures,",len(set(r["key"] for r in data)),"papers, 100 templates, 500 cases")
+    indexed=venue.profiles(data)
+    assert sum(d["figures"] for d in indexed.values())==len(data)
+    assert all(any(r['venue']==k and r['id']==i for r in data) for k,d in indexed.items() for i in d['anchors'])
+    with (REF/'colours.tsv').open(encoding='utf-8') as fh:
+        assert {r["id"] for r in csv.DictReader(fh,delimiter='\t')}=={r["id"] for r in data}
+    assert all(any(r['id']==code for r in data) for p in venue.PALETTES.values() for code in p["refs"])
+    print(len(indexed),"source labels,",len(venue.GUIDES),"curated notes")
+    print("OK: 5200 figures,",len(set(r["doi"].lower() for r in data)),"papers, 100 templates, 500 cases")
     for package in ["numpy","matplotlib","networkx","scipy","PIL","fitz"]:
         print(package,"OK" if util.find_spec(package) else "missing")
 
@@ -308,6 +359,8 @@ def auto(args):
         header=next(csv.reader(f),[])
     if not header or len(header)!=len(set(header)):
         raise SystemExit("Empty CSV or duplicate column names. Inspect the input table.")
+    if args.preferences and not args.venue:
+        args.venue=load(Path(args.preferences)).get("targetVenue") or None
     prefs=preferences(args.preferences)
     all_t=templates()
     compatible=[t for t in all_t if set(t["fields"]).issubset(header)
@@ -320,15 +373,18 @@ def auto(args):
     if not shortlist:shortlist=ranked or matched
     photo=[i for i in requested if not re.fullmatch("T[0-9]+",i)]
     search(types.SimpleNamespace(task=args.task,preferences=args.preferences,id=photo or None,
-           limit=4,likes=False,templates=False,venue=None,fetch=args.fetch,out=target/"refs",bib=None))
+           limit=4,likes=False,templates=False,venue=args.venue,fetch=args.fetch,out=target/"refs",bib=None,allow_fallback=True))
     selection={"task":args.task,"header":header,"compatible":[t["id"] for t in compatible],
                "preferred":requested,"template":None,"status":"needs_mapping"}
     if shortlist and (len(shortlist)==1 or (ranked and shortlist==ranked and args.task.strip())):
         chosen=shortlist[0]
         selection.update(template=chosen["id"],status="draft_check_units_and_assumptions",description=chosen["desc"])
-        render(types.SimpleNamespace(template=chosen["id"],csv=args.csv,out=target/"plot",case=None))
+        render(types.SimpleNamespace(template=chosen["id"],csv=args.csv,out=target/"plot",case=None,venue=args.venue,recall_k=args.recall_k))
     else:
         print("请由 Codex 核对字段、单位和任务后编写映射并绘制。未代入任何合成数据。")
+    palette=load(Path(args.preferences)).get("palette") if args.preferences else None
+    if palette in venue.PALETTES:
+        selection['palette_for_final_edit']=venue.PALETTES[palette]
     dump(target/"selection.json",selection)
 
 
@@ -349,6 +405,8 @@ def main():
     s.set_defaults(func=search)
     a=sub.add_parser("auto",help="select matching data schemas and draw a draft")
     a.add_argument("task")
+    a.add_argument("--venue")
+    a.add_argument("--recall-k",type=int)
     a.add_argument("--csv",required=True)
     a.add_argument("--out",required=True)
     a.add_argument("--id",nargs="+")
@@ -357,11 +415,23 @@ def main():
     a.set_defaults(func=auto)
     r=sub.add_parser("render",help="export a portable CSV, .py, .png, .pdf, .svg and metadata")
     r.add_argument("template")
+    r.add_argument("--venue")
+    r.add_argument("--recall-k",type=int)
     data=r.add_mutually_exclusive_group()
     data.add_argument("--csv",help="user CSV with header")
     data.add_argument("--case",type=int,choices=range(1,6),default=1)
     r.add_argument("--out",required=True)
     r.set_defaults(func=render)
+    c=sub.add_parser("palette",help="assess colour by figure tag and publication")
+    c.add_argument("--tag")
+    c.add_argument("--venue")
+    c.add_argument("--out")
+    c.set_defaults(func=venue.palette)
+    v=sub.add_parser("style",help="inspect sample sizes, examples and venue notes")
+    v.add_argument("venue",nargs="?")
+    v.add_argument("--list",action="store_true")
+    v.add_argument("--out")
+    v.set_defaults(func=venue.show)
     d=sub.add_parser("doctor",help="check indexes, samples and dependencies")
     d.set_defaults(func=doctor)
     args=parser.parse_args();args.func(args)

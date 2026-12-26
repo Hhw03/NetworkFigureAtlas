@@ -1,0 +1,55 @@
+{
+  "input": "T06_3.csv",
+  "sha256": "394bd109a35d91e686c16629599a58176422c83f489f60ce36e4418900ede657",
+  "kind": "synthetic",
+  "plotted_rows": 80,
+  "metric": "Recall, k is unspecified in the CSV",
+  "x": "1 - recall (descending log axis, ticks labelled as recall in percent)",
+  "main_y": "QPS (log axis)",
+  "lower_y": "100 * (QPS_method / QPS_B - 1) for A and C",
+  "recall": [
+    0.9,
+    0.925,
+    0.95,
+    0.97,
+    0.98,
+    0.987,
+    0.99,
+    0.995,
+    0.998,
+    0.999
+  ],
+  "all_values_preserved": true,
+  "comparison": {
+    "Corpus A": {
+      "D_is_first_at_all_10": true,
+      "C_vs_B_percent": [
+        -15.28831,
+        -15.23668,
+        -15.66603,
+        -10.50712,
+        -5.12459,
+        -2.38627,
+        -7.63007,
+        5.90624,
+        4.80766,
+        8.01183
+      ]
+    },
+    "Corpus B": {
+      "D_is_first_at_all_10": true,
+      "C_vs_B_percent": [
+        -18.63928,
+        -16.81856,
+        -11.61959,
+        -8.92897,
+        -11.29556,
+        -7.68408,
+        -7.78128,
+        -1.59339,
+        4.77064,
+        8.59709
+      ]
+    }
+  }
+}

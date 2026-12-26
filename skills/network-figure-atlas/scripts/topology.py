@@ -17,25 +17,26 @@ from scipy.sparse.csgraph import reverse_cuthill_mckee
 from scipy.sparse import csr_matrix
 from collections import Counter, defaultdict
 
-INK, MUTED, LIGHT = '#1b3346','#617585','#cdd9df'
-BLUE, RED, GREEN, GOLD, PURPLE, SKY = '#296499','#d45432','#108477','#d99930','#815ca4','#58aac9'
+INK, MUTED, LIGHT = '#212121','#5e6063','#cfd0d0'
+BLUE, RED, GREEN, GOLD, PURPLE, SKY = '#285f87','#b73848','#218376','#c59632','#7562a2','#58aac9'
 COL = [BLUE, RED, GREEN, GOLD, PURPLE, SKY, '#bc5e8b','#66973c']
 SEA = LinearSegmentedColormap.from_list('ocean',['#f7fbfc','#b6e0de','#44abac','#256797','#152d59'])
 HEAT = LinearSegmentedColormap.from_list('fire',['#e4edf1','#ffda90','#e97237','#a22949','#501c4d'])
 TAU = 2*np.pi
-STYLE = {'font.family':'DejaVu Sans','font.size':10,'text.color':INK,'axes.labelcolor':INK,
+STYLE = {'font.family':'sans-serif','font.sans-serif':['Liberation Sans','Arial','DejaVu Sans'],'font.size':10,'text.color':INK,'axes.labelcolor':INK,
          'axes.edgecolor':MUTED,'axes.spines.right':False,'axes.spines.top':False,
          'axes.linewidth':.7,'axes.titlesize':11,'axes.titleweight':'medium','axes.titlepad':9,
          'xtick.color':INK,'ytick.color':INK,'xtick.labelsize':9,'ytick.labelsize':9,
          'xtick.major.size':3,'ytick.major.size':3,'legend.frameon':False,'legend.fontsize':9,
          'figure.facecolor':'white','svg.fonttype':'none','pdf.fonttype':42}
 
-def draw(code, rows):
+def draw(code, rows, family="default"):
     """Create a figure without changing the calling program's plotting defaults."""
     code = str(code).upper()
     if code not in {f'T{n}' for n in range(11,41)}:
         raise ValueError('Expected T11 through T40')
     with mpl.rc_context(STYLE):
+        if code=='T21':return _T21(list(rows),family)
         return globals()['_'+code](list(rows))
 
 def _graph(rows,directed=False):
@@ -381,10 +382,16 @@ def _T20(rows):
     a.set(xlim=(-1.92,2.93),ylim=(-.48,len(layers)-.51))
     return f
 
-def _T21(rows):
+def _T21(rows,family="default"):
     g=_graph(rows)
     p=_xy(rows)
     s,t=rows[0]['start'],rows[0]['goal']
+    if s==t or t not in p or s not in p:raise ValueError("Specify distinct existing start and goal nodes")
+    for row in rows:
+        if (row['start'],row['goal'])!=(s,t):raise ValueError("Specify only one routing task per input")
+        for col in ('source','target'):
+            xy=[float(row[col+'_x']),float(row[col+'_y'])]
+            if not np.isfinite(xy).all() or not np.array_equal(p[row[col]],xy):raise ValueError("Check node coordinates")
     hops=nx.single_source_shortest_path_length(g,t)
     if s not in hops:raise ValueError("Source and target are disconnected.")
     greedy=[s]
@@ -399,20 +406,59 @@ def _T21(rows):
         u=short[-1]
         choices=[v for v in g[u] if hops[v]==hops[u]-1]
         short.append(min(choices,key=lambda v:(dist(v),str(v))))
-    f=_fig(3.86)
-    for j,(name,route,col) in enumerate([('One shortest path',short,BLUE),('Greedy search',greedy,RED)]):
-        a=_net(f,[.014+.492*j,.135,.48,.72])
-        _panel(a,('a   ' if not j else 'b   ')+name+('  ·  '+str(len(route)-1)+' hops' if route[-1]==t else '  ·  trapped'))
-        _edges(a,p,g.edges,LIGHT,.85)
-        _dots(a,p,g,'#9eb0bc',20)
-        _edges(a,p,zip(route,route[1:]),col,2.7,z=4)
-        _dots(a,p,route,col,45,z=5)
-        _dots(a,p,[s,t],INK,256,z=5)
-        for v,l in [(s,'S'),(t,'T')]: _label(a,l,p[v])
-        if route[-1]!=t:
-            a.scatter(*p[route[-1]],s=130,facecolors='none',edgecolors=RED,lw=1.4,zorder=7)
-        _fit(a,p,.08)
-    _key(f,('S   Source',INK),('T   Target',INK),('Shortest',BLUE,'-'),('Greedy',RED,'-'))
+    # Highlight the first local decision which sacrifices a hop. The second
+    # panel uses all neighbors, not just the two alternatives in the picture.
+    excess=[1+hops[v]-hops[u] for u,v in zip(greedy,greedy[1:])]
+    index=next((i for i,e in enumerate(excess) if e>0),len(greedy)-1)
+    key=greedy[index]
+    same=greedy==short
+    fmt=family in ('physics','letter','benchmark')
+    f=plt.figure(figsize=(6.95,3.32))
+    a=_net(f,[.02,.10,.435,.85])
+    b=f.add_axes([.598,.228,.37,.626])
+    hot,base='#b1333e','#1a1a1a'
+    _edges(a,p,g.edges,'#bcbfc1',.54)
+    _dots(a,p,g,'#85898b',11,lw=.25)
+    for seq,c,ls,marker in [(short,base,'-','s'),(greedy[index:],hot,'--','o')]:
+        if len(seq)<2:continue
+        x,y=np.array([p[v] for v in seq]).T
+        a.plot(x,y,ls,color='white',lw=3.3,zorder=3)
+        a.plot(x,y,ls,color=c,lw=1.55,marker=marker,ms=4.8,mew=.6,mec='white',zorder=4)
+    for u,txt in [(s,'S'),(t,'T')]:
+        _dots(a,p,[u],base,143,z=6,lw=.65)
+        a.text(*p[u],txt,ha='center',va='center',size=7.8,color='white',zorder=7)
+    if key==s and not same:
+        a.scatter(*p[key],s=213,facecolors='none',edgecolors=hot,linewidths=1.25,zorder=8)
+    elif not same:
+        a.scatter(*p[key],s=110,facecolors='white',edgecolors=hot,linewidths=1.35,zorder=8)
+        a.scatter(*p[key],s=13,color=base,lw=0,zorder=9)
+    _fit(a,p,.06)
+    f.text(.007,.936,'a',weight='bold',fontsize=12)
+    f.text(.518,.936,'b',weight='bold',fontsize=12)
+    if fmt or same or index==len(greedy)-1:
+        b.plot(range(len(short)),[hops[v] for v in short],'-s',color=base,ms=4.2,lw=1.1)
+        b.plot(range(len(greedy)),[hops[v] for v in greedy],'--o',mfc="white",color=hot,ms=4,lw=1.1)
+        b.set(xlabel='Steps taken',ylabel='Hops remaining to T')
+        for axis in (b.xaxis,b.yaxis):axis.set_major_locator(mpl.ticker.MaxNLocator(6,integer=True))
+        if not same:b.axvline(index,lw=.7,color='.55',ls=':',zorder=0)
+        if greedy[-1]!=t:b.annotate('trapped',(len(greedy)-1,hops[greedy[-1]]),xytext=(-3,9),ha='right',textcoords='offset points',color=hot,size=8)
+        b.margins(.09,.15)
+    else:
+        v,w=greedy[index+1],short[index+1]
+        nbrs=sorted(g[key])
+        b.scatter([dist(u) for u in nbrs],[hops[u] for u in nbrs],color='#909090',s=21,lw=0)
+        for u,col,marker,lab in [(w,base,'s','Shortest'),(v,hot,'o','Greedy')]:
+            b.scatter(dist(u),hops[u],marker=marker,s=36,c=col,zorder=3)
+            left=dist(u)>(min(map(dist,nbrs))+max(map(dist,nbrs)))/2
+            b.annotate(lab,(dist(u),hops[u]),xytext=(-5 if left else 5,6),ha='right' if left else 'left',textcoords='offset points',size=8.7,color=col)
+        b.set(xlabel='Distance of neighbor to T',ylabel='Hops remaining to T')
+        b.set_yticks(sorted(set(hops[u] for u in nbrs)))
+        b.margins(x=.095,y=.22)
+        b.set_title('Neighbors of node '+str(key),pad=7,fontsize=9.5)
+    end='trapped' if greedy[-1]!=t else str(len(greedy)-1)+' hops'
+    handles=[Line2D([],[],color=base,marker='s',ms=4,lw=1.4,label='Shortest ('+str(len(short)-1)+' hops)'),
+             Line2D([],[],color=hot,marker='o',ls='--',ms=4,lw=1.4,label='Greedy ('+end+')')]
+    f.legend(handles=handles,ncols=2,loc='lower center',bbox_to_anchor=(.5,-.01),fontsize=9)
     return f
 
 def _T22(rows):
