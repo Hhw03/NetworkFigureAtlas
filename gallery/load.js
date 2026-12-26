@@ -2,27 +2,42 @@
 if (location.protocol === 'file:') location.replace('offline.html');
 const libraryPath='skills/network-figure-atlas/';
 const DATA=[], BIB=Object.create(null);
-const priority=['NC014','PMC13461965F4','NC009','PMC9243819F5','NC002','PMC7021909F9','NC005','NC003','PMC7250921F1','NC016','PMC13232554F1','PMC7935041F2','PMC11459148F9','NC008','NC012','PMC9243819F6','NC023','NC021','PMC5665937F2','PMC9163155F1','PMC6833316F3','NC015','NC010','NC019'];
+const release='1.2.0';
+const priority=['TKDE004','PRL026','PNAS002','VLDB042','NC014','PRE059','TPAMI029','CP033','KDD041','PMC13461965F4','TKDE027','PRL005',
+ 'VLDB041','CP002','PRE030','TKDE045','NC009','PRL070','TPAMI040','KDD032','PNAS029','CP025','PRL023','VLDB028'];
+let catalog;
 async function loadText(url){
- const res=await fetch(url);
+ const res=await fetch(url+'?v='+release);
  if(!res.ok)throw Error(url+' '+res.status);
  return res.text()
 }
 async function indexRows(key,n){
- const parts=await Promise.all(Array.from({length:n},(_,i)=>loadText(libraryPath+'references/'+key+'-0'+(i+1)+'.jsonl')));
+ const parts=await Promise.all(Array.from({length:n},(_,i)=>loadText(libraryPath+'references/'+key+'-'+String(i+1).padStart(2,'0')+'.jsonl')));
  return parts.flatMap(s=>s.trim().split('\n').map(line=>JSON.parse(line)))
 }
 async function boot(){
- const [a,b]=await Promise.all([indexRows('papers',5),indexRows('figures',6)]);
+ catalog=JSON.parse(await loadText(libraryPath+'references/catalog.json'));
+ if(catalog.version!==release)throw Error('Mismatched gallery release');
+ const [a,b]=await Promise.all([indexRows('papers',catalog.papersParts),indexRows('figures',catalog.figuresParts)]);
  const papers=new Map(a.map(r=>[r.key,r]));
  for (const p of a) BIB[p.key]=p.bib;
  const first=new Map(priority.map((k,i)=>[k,i]));
- const all=b.map(r=>({...papers.get(r.key),...r}));
- if(new Set(all.map(r=>r.id)).size!==5200 || papers.size!==1240 || !all.every(r=>r.doi))throw Error('Index is incomplete');
+ const all=b.map(r=>({...papers.get(r.key),...r,excluded:catalog.excluded[r.id]}));
+ if(all.length!==catalog.figures || new Set(all.map(r=>r.id)).size!==catalog.figures ||
+    papers.size!==catalog.papers || !all.every(r=>r.doi) ||
+    all.filter(r=>r.asset&&!r.excluded).length!==catalog.previews)throw Error('Index is incomplete');
  // Preserve the full index for citations, old bookmarks and saved selections.
- all.sort((x,y)=>(first.get(x.id)??100)-(first.get(y.id)??100));
+ // Alternate featured sources so the first few rows do not all come from one paper.
+ const seen=new Map();
+ for(const r of all){
+  if(first.has(r.id)||r.curation!=='人工选图')continue;
+  const count=seen.get(r.venue)||0;
+  first.set(r.id,priority.length+count*catalog.featured.length+catalog.featured.indexOf(r.venue));
+  seen.set(r.venue,count+1)
+ }
+ all.sort((x,y)=>(first.get(x.id)??Infinity)-(first.get(y.id)??Infinity));
  DATA.push(...all,...templates.map(t=>({...t,file:t.id+'.py'})));
- const script=document.createElement('script');script.src='gallery/atlas.js?v=1.1.1';script.onerror=showRetry;document.body.appendChild(script)
+ const script=document.createElement('script');script.src='gallery/atlas.js?v='+release;script.onerror=showRetry;document.body.appendChild(script)
 }
 function showRetry(){
  const box=document.querySelector('#list');

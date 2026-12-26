@@ -73,7 +73,10 @@ def templates():
 
 def gallery():
     papers = {p["key"]:p for p in records("papers")}
+    excluded = load(REF/"catalog.json")["excluded"]
     for r in records("figures"):
+        if r["id"] in excluded:
+            r["excluded"] = excluded[r["id"]]
         yield {**papers[r["key"]], **r}
 
 def preferences(filename):
@@ -95,6 +98,8 @@ def rank(pool, query, prefs, count, venue=None, likes=False):
     grams = {w[i:i+2] for w in words if not w.isascii() for i in range(len(w)-1)}
     scores = []
     for r in pool:
+        if r.get("excluded"):
+            continue
         pref = prefs.get(r["id"],{})
         if pref.get("vote")=="reject" or (likes and pref.get("vote")!="like"):
             continue
@@ -123,13 +128,17 @@ def rank(pool, query, prefs, count, venue=None, likes=False):
 def retrieve(r,folder):
     """Return a local file only after validation. Do not request user data or preferences."""
     from PIL import Image
-    url=r.get("asset") or r["source"].split("#")[0]
+    # Some converted SVGs have clip paths that PDF-native renderers ignore.
+    # Prefer the recorded PDF crop when both are available and clipping matters.
+    svg = r.get("asset_format") == "image/svg+xml"
+    direct = r.get("asset") and not (svg and r.get("bbox"))
+    url = r["asset"] if direct else r["source"].split("#")[0]
     u=urlsplit(url)
     if u.scheme!="https" or u.hostname not in {"pmc-oa-opendata.s3.amazonaws.com","arxiv.org","www.vldb.org"}:
         raise ValueError("unexpected reference host")
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.0"}),timeout=20) as response:
+            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.2"}),timeout=20) as response:
                 data=response.read(35_000_001)
             break
         except (URLError, TimeoutError) as exc:
@@ -138,10 +147,27 @@ def retrieve(r,folder):
             time.sleep(1.5*(attempt+1))
     if len(data)>35_000_000:
         raise ValueError("source exceeds preview limit")
-    if r.get("asset"):
+    if direct:
         if hashlib.sha256(data).hexdigest()!=r["asset_sha256"]:
             raise ValueError("source differs from recorded image")
-        img=Image.open(io.BytesIO(data));img.load()
+        if svg:
+            import fitz
+            if u.hostname != "arxiv.org" or not u.path.startswith("/html/"):
+                raise ValueError("unexpected SVG source")
+            with fitz.open(stream=data,filetype="svg") as doc:
+                page=doc[0]
+                w,h=page.rect.width,page.rect.height
+                if not (0 < min(w,h) <= max(w,h) < 100000):
+                    raise ValueError("invalid SVG size")
+                scale=1800/max(w,h)
+                pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),colorspace=fitz.csRGB,alpha=False)
+                img=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
+        else:
+            img=Image.open(io.BytesIO(data));img.load()
+            if "A" in img.getbands() or "transparency" in img.info:
+                rgba=img.convert("RGBA")
+                img=Image.new("RGB",rgba.size,"white")
+                img.paste(rgba,mask=rgba.getchannel("A"))
     else:
         import fitz
         with fitz.open(stream=data,filetype="pdf") as pdf:
@@ -226,7 +252,15 @@ def search(args):
                 except Exception as e:
                     r["preview_status"]="unavailable: "+str(e)[:190]
                 print(r["id"],r["preview_status"])
-            with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(get,refs))
+            # PyMuPDF requires serialized access for PDF pages and SVGs.
+            rasters=[r for r in refs if r.get("asset") and r.get("asset_format")!="image/svg+xml"]
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                tasks=[pool.submit(get,r) for r in rasters]
+                for r in refs:
+                    if r not in rasters:
+                        get(r)
+                for task in tasks:
+                    task.result()
             contact(refs,target)
         (target/"references.bib").write_text(bib,encoding="utf-8")
         dump(target/"matches.json",{"task":args.task,"figures":refs,"templates":ts})
@@ -332,7 +366,13 @@ def render(args):
 def doctor(args):
     import importlib.util as util
     data=list(gallery());ts=templates()
-    assert len(data)==len({r["id"] for r in data})==len({(r["doi"].lower(),r["fig"]) for r in data})==5200
+    catalog=load(REF/"catalog.json")
+    assert len(data)==len({r["id"] for r in data})==len({(r["doi"].lower(),r["fig"]) for r in data})==catalog["figures"]
+    assert len({r["doi"].lower() for r in data})==catalog["papers"]
+    visible=[r for r in data if r.get("asset") and not r.get("excluded")]
+    assert len(visible)==catalog["previews"]==len({r["asset_sha256"] for r in visible})
+    assert len({r["doi"].lower() for r in visible})==catalog["previewPapers"]
+    assert all(any(r["venue"]==v for r in visible) for v in catalog["featured"])
     assert all(r.get("bbox") or r.get("asset_sha256") for r in data)
     assert [t["id"] for t in ts]==[f"T{i:02}" for i in range(1,101)]
     for t in ts:
@@ -346,7 +386,7 @@ def doctor(args):
         assert {r["id"] for r in csv.DictReader(fh,delimiter='\t')}=={r["id"] for r in data}
     assert all(any(r['id']==code for r in data) for p in venue.PALETTES.values() for code in p["refs"])
     print(len(indexed),"source labels,",len(venue.GUIDES),"curated notes")
-    print("OK: 5200 figures,",len(set(r["doi"].lower() for r in data)),"papers, 100 templates, 500 cases")
+    print("OK:",len(data),"figures,",catalog["papers"],"papers,",len(visible),"web previews, 100 templates, 500 cases")
     for package in ["numpy","matplotlib","networkx","scipy","PIL","fitz"]:
         print(package,"OK" if util.find_spec(package) else "missing")
 

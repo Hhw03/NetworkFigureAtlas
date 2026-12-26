@@ -1,7 +1,19 @@
-# 1.0 数据说明
+# 图源核对与引用
 
-索引含 5,200 个不同的 DOI 与图号组合，涉及 1,240 篇论文、181 种来源标签。首批 200 张是人工选图。其余 5,000 张经 Europe PMC 论文检索、PMC Open Data 版本化全文和插图链接核对、图注关键词筛选及图片解码、尺寸、SHA-256 去重后入选。自动生成的中文主题与图型是检索提示，不能代替阅读原图。按文章级许可筛选新增来源，共 4,952 张 CC BY，48 张 CC0。排除了图注中有明显单独版权提示的候选，仍须逐图查看原文。
-    
-按需求使用 scripts/atlas.py，避免把整个索引载入模型上下文。figures-*.jsonl 用 key 关联 papers-*.jsonl。source 指定实际版本、页码或图锚点，url 指向正式发表 DOI。bbox 是 PDF 页面上的点坐标。asset_sha256 仅用于核对从公开档案取得的图片。cites 为截至 2026-12-26 采集的 Crossref is-referenced-by-count，indexed 是记录的索引日期。按论文去重合计 134,287，中位数 23，存在索引滞后和数据库覆盖差异。该统计不反映图片使用次数。
+截至 2026 年 12 月 26 日，完整索引有 5,461 个互异的 DOI 与图号组合，覆盖 1,322 篇论文、181 种来源标签。公开页可浏览 1,307 篇论文中的 5,377 张图。各来源的数量见 [catalog.json](catalog.json)。
+
+## 本次维护
+
+- 重新读取原有 5,023 个直链，核对解码结果和 SHA-256。89 个首次访问遇到限流的链接在重试后通过。另从 59 份 PDF 检查 177 处定位，对照同版作者稿恢复了 110 个完整插图链接。67 条只有 PDF 定位或独立子图的记录继续保留在索引里。
+- 从 82 篇论文的作者稿中另选 261 张。核对正式论文的刊会、题名、作者与 DOI，并按网页上的版本号、图号和锚点记录出处。恢复和新增的 371 个图片链接均复查了响应类型、解码和文件摘要。
+- 按缩略图分组浏览，结合低对比度、文字密度和相似图筛查，将 15 张代码、文字表格或界面截图和 2 张重复图留在索引里，退出选图页。未对全部图注逐字复核。与各论文原文相同，少数示意图包含必要的文字或公式。远端资源可能发生变化，加载失败时网页跳过相应图卡，原有收藏仍可追溯。
+
+## 数据与版本
+
+最初从九种来源精选 200 张。随后 5,000 张来自 Europe PMC 检索和 PMC Open Data 版本化全文，经过图注关键词筛选、图像解码、尺寸检查和文件去重。按文章级许可分为 4,952 张 CC BY 和 48 张 CC0。已排除图注明示单独版权的候选。中文标签仅供检索，仍须核对图注及单独署名。
+
+figures-*.jsonl 与 papers-*.jsonl 通过 key 关联。url 是正式论文 DOI 链接，source 是实际读图版本的图注锚点或 PDF 页码。作者稿以 sourceID 标明 arXiv 版本，正式出版图号可能不同。bbox 以 PDF 点为单位。asset 是原站直链，asset_sha256 用于校验下载内容。asset_page 记录作者稿网页图注。许可和证据链接随稿件记录，引用不能替代必要的转载或改编授权。
+
+cites 是核对日采集的 Crossref is-referenced-by-count，indexed 是记录的索引日期。按 DOI 去重后，全索引论文合计被引 137,330 次，中位数 22 次。索引存在滞后，数据库覆盖也有差异。这些数字不表示图被使用的次数。
 
 外部数据各自遵守原始条款。检索来源包括 [Europe PMC](https://europepmc.org/RestfulWebService)、[PMC Open Data](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/)、[Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、arXiv 及 PVLDB。代码和模拟数据独立编写。工作流程参考了 [AgentFigureGallery](https://github.com/Dsadd4/AgentFigureGallery)。正文图稿、论文数据以及读者偏好均未打包。

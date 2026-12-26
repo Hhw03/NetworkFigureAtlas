@@ -1,0 +1,97 @@
+{
+  "version": "1.2.0",
+  "checked": "2026-12-26",
+  "featured": [
+    "Nature Communications",
+    "Communications Physics",
+    "PRL",
+    "PRE",
+    "PNAS",
+    "TKDE",
+    "TPAMI",
+    "KDD",
+    "VLDB"
+  ],
+  "excluded": {
+    "PMC10024712F3": "代码或伪代码",
+    "PMC6519848F9": "代码或伪代码",
+    "PMC6519848F10": "代码或伪代码",
+    "PMC6519848F11": "代码或伪代码",
+    "PMC6519848F12": "代码或伪代码",
+    "PMC9134692F3": "代码或伪代码",
+    "PMC3128606F1": "文字或表格",
+    "PMC6519848F4": "文字或表格",
+    "PMC6519848F8": "文字或表格",
+    "PMC10276876F2": "文字或表格",
+    "PMC12698858F3": "文字或表格",
+    "PMC5438413F4": "文字或表格",
+    "PMC6487005F6": "文字或表格",
+    "PMC9184743F3": "文字或表格",
+    "PMC3521214F1": "软件界面",
+    "PMC3430699F2": "与 PMC2765973F2 图形重复",
+    "PMC9616213F2": "与 PMC4048161F1 图形重复"
+  },
+  "papersParts": 6,
+  "figuresParts": 7,
+  "papers": 1322,
+  "figures": 5461,
+  "previews": 5377,
+  "previewPapers": 1307,
+  "pdfOnly": 67,
+  "byVenue": {
+    "Nature Communications": {
+      "previews": 630,
+      "papers": 136,
+      "added": 0,
+      "restored": 0
+    },
+    "Communications Physics": {
+      "previews": 44,
+      "papers": 16,
+      "added": 20,
+      "restored": 19
+    },
+    "PRL": {
+      "previews": 67,
+      "papers": 21,
+      "added": 49,
+      "restored": 18
+    },
+    "PRE": {
+      "previews": 59,
+      "papers": 21,
+      "added": 46,
+      "restored": 13
+    },
+    "PNAS": {
+      "previews": 96,
+      "papers": 23,
+      "added": 13,
+      "restored": 19
+    },
+    "TKDE": {
+      "previews": 51,
+      "papers": 19,
+      "added": 38,
+      "restored": 13
+    },
+    "TPAMI": {
+      "previews": 42,
+      "papers": 15,
+      "added": 32,
+      "restored": 10
+    },
+    "KDD": {
+      "previews": 35,
+      "papers": 13,
+      "added": 17,
+      "restored": 18
+    },
+    "VLDB": {
+      "previews": 46,
+      "papers": 13,
+      "added": 46,
+      "restored": 0
+    }
+  }
+}

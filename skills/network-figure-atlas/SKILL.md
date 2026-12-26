@@ -2,7 +2,7 @@
 name: network-figure-atlas
 description: "复杂网络科研绘图、参考图检索、期刊构图和科学配色。用于检索、比较或根据数据绘制论文图，尤其是网络导航、近邻检索、网络结构与动力学、中心性、链路预测、时序演化、网络反演、临界标度、统计对照及算法基准。用户提及 NetworkFigureAtlas、Figure Atlas、绘图偏好、图源核验、复现绘图或图注引用时使用。Find and inspect scientific network figures, then produce original Python plots, SVG, PDF and citations from user data."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Network Figure Atlas
@@ -24,6 +24,8 @@ metadata:
 一张规范 CSV 可在本地先生成草稿。例如用 `python scripts/atlas.py auto "高召回区吞吐量" --csv /path/to/results.csv --out /tmp/nfa-job --id VLDB011 T06 --fetch`。不指定图号时去掉 --id 及其参数。检查 selection.json 和图的单位、适用条件。目标来源未命中时，auto 把 target_layout_only（仅借鉴版式）和 cross_venue_topic（跨来源同题）分开标注。不要把后者称作目标刊图。遇到 needs_mapping、字段名不同、Excel、多表、日志或图对象时，由你自行阅读并解释原始数据，做可复现的映射或写适配绘图代码继续完成。不要把改列名的工作交回给用户。只在科学含义确实存在歧义时请求澄清。只缺真实数据时说明需要的最小输入。
 
 ## 2　匹配图源并看图
+
+网页可用 `#venue=TKDE`、`#venue=PRL` 或 `#recent` 直达来源或本次新增。检索时区分论文发表信息和实际看到的版本。若图片来自 arXiv，按 sourceID 标明作者稿版本，按 source 或 asset_page 打开对应图注。不能根据发表期刊推断作者稿就是期刊排版或沿用其许可。索引保留无预览的 PDF 定位，部分代码、表格和重复图仅供追溯，日常检索自动略过这些条目。
 
 ```bash
 python scripts/atlas.py search "贪心导航 成本约束" --limit 5 --fetch --out /tmp/nfa-task/refs

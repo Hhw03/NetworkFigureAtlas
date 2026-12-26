@@ -18,18 +18,19 @@ const topics={'全部':null,'网络结构':/结构|拓扑|中心性|高阶|社�
 const byid=new Map(DATA.map(x=>[x.id,x])),venues=['Nature Communications','Communications Physics','PRL','PRE','PNAS','TKDE','TPAMI','KDD','VLDB'];
 // Keep the citation index intact. Only real previews and runnable examples belong in a grid.
 const failedImages=new Set();
-const hasPreview=r=>!isPublic||!!r.file||!!r.asset&&!failedImages.has(r.id);
+const hasPreview=r=>!isPublic||!!r.file||!!r.asset&&!r.excluded&&!failedImages.has(r.id);
 const numbers=n=>n.toLocaleString('en-US');
 function previewStats(){
  const counts=Object.create(null),papers=new Set();
- let total=0,manual=0;
+ let total=0,manual=0,recent=0;
  for(const r of DATA){
   if(r.file||!hasPreview(r))continue;
   counts[r.venue]=(counts[r.venue]||0)+1;
   papers.add(r.doi);total++;
+  if(r.batch==='1.2')recent++;
   if(r.curation==='人工选图')manual++
  }
- return {counts,papers:papers.size,total,manual}
+ return {counts,papers:papers.size,total,manual,recent}
 }
 const initialCounts=previewStats().counts;
 venues.push(...Object.keys(initialCounts).filter(v=>!venues.includes(v)).sort((a,b)=>initialCounts[b]-initialCounts[a]||a.localeCompare(b)));
@@ -260,7 +261,7 @@ function publicSample(r,v){
 function downloadIndex(k){
  const figures=DATA.filter(r=>r.key),papers=[...new Map(figures.map(r=>[r.key,r])).values()];
  if(k==='bib'){out('references.bib',Object.values(BIB).join('\n'),'application/x-bibtex');return}
- let rows=figures,cols='id venue year paper authors doi fig version page source url license license_url usage cites checked indexed'.split(' ');
+ let rows=figures,cols='id venue year paper authors doi fig version sourceID page source asset_page asset excluded url license license_url license_evidence usage cites checked indexed'.split(' ');
  if(k==='papers'){rows=papers;cols='venue sourceVenue year paper authors doi url cites indexed checked'.split(' ')}
  if(k==='venues'){cols=['venue','papers','figures','width_height','ink_pct','chroma_pct'];rows=Object.entries(profiles).map(([venue,x])=>({venue,...x}))}
  const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -294,17 +295,28 @@ function bar(){
   $('#sub').innerHTML=temp?'<b>100</b> 个模板　·　<b>500</b> 组合成示例　·　Python / CSV / SVG / PDF':fav?'按来源论文归类。只会复制当前收藏夹中的图。':'<b>'+numbers(stats.total)+'</b> 张图　·　<b>'+numbers(stats.papers)+'</b> 篇论文　·　点喜欢后复制给 Codex';
   $('#topics').innerHTML=Object.keys(topics).filter(k=>!temp||k==='全部'||DATA.some(r=>r.file&&match(r,k))).map(k=>'<button class="'+(k===topic?'on':'')+'" data-topic="'+k+'">'+k+'</button>').join('');
   $('#source').innerHTML=temp?'':select(sources.map(v=>[v,label(v)+'  ('+((fav?likedCounts:countsByVenue)[v]||0)+')']),'全部来源',venue,'sourceVal');
-  $('#pick').innerHTML=fav?'':select([...(temp?[]:[['manual','人工精选 '+stats.manual],['auto','扩展图选 '+(stats.total-stats.manual)]]),['new','未选择'],['like','喜欢'],['reject','不喜欢'],['note','已写备注']],'偏好筛选',pick,'pickVal');
+  $('#pick').innerHTML=fav?'':select([...(temp?[]:[...(stats.recent?[['recent','本次新增 '+stats.recent]]:[]),['manual','人工精选 '+stats.manual],['auto','扩展图选 '+(stats.total-stats.manual)]]),['new','未选择'],['like','喜欢'],['reject','不喜欢'],['note','已写备注']],'偏好筛选',pick,'pickVal');
   function fit(){let s=$('#sourceVal');if(s){s.style.width=venue?'auto':'108px'}}
   fit();
-  if($('#sourceVal'))$('#sourceVal').onchange=e=>{venue=e.target.value;e.target.classList.toggle('active',!!venue);fit();filter()};
-  if($('#pickVal'))$('#pickVal').onchange=e=>{pick=e.target.value;e.target.classList.toggle('active',!!pick);filter()};
+  if($('#sourceVal'))$('#sourceVal').onchange=e=>{venue=e.target.value;e.target.classList.toggle('active',!!venue);fit();saveFilter();filter()};
+  if($('#pickVal'))$('#pickVal').onchange=e=>{pick=e.target.value;e.target.classList.toggle('active',!!pick);saveFilter();filter()};
   $('#layout').innerHTML=ic(big?'dense':'grid');
   $('#topics').onclick=e=>{if(e.target.dataset.topic){topic=e.target.dataset.topic;$$('#topics button').forEach(b=>b.classList.toggle('on',b===e.target));filter()}}
 }
 function text(r){return [r.title,...r.tags].join(' ')}
 function match(r,k){return !topics[k]||topics[k].test(text(r))}
-function reset(t){tab=t;topic='全部';pick=venue=query.value='';bar();filter();window.scrollTo(0,0)}
+function reset(t,origin='',selection=''){
+ tab=t;topic='全部';query.value='';pick=selection;venue=origin;
+ bar();filter();window.scrollTo(0,0)
+}
+function galleryHash(){
+ if(tab!=='gallery')return '#'+tab;
+ if(venue)return '#venue='+encodeURIComponent(venue);
+ return pick==='recent'?'#recent':''
+}
+function saveFilter(){
+ history.replaceState(null,'',location.pathname+location.search+galleryHash())
+}
 function filter(){limit=24;draw()}
 function metadata(r){return '<div class="meta"><span class="name">'+esc(label(r.venue))+'</span><em>·</em><span>'+(r.file?'合成示例':r.year)+'</span><em>·</em><span>'+(r.file?r.id:'Fig. '+esc(r.fig))+'</span></div>'}
 function card(r,i){
@@ -323,6 +335,7 @@ function draw(){
  const matches=DATA.filter(r=>{
  if(fav?get(r.id).vote!=='like':!!r.file!==(tab==='templates'))return false;
  if(venue&&venue!==r.venue||!match(r,topic))return false;
+ if(pick==='recent'&&r.batch!=='1.2')return false;
  if(pick==='manual'&&r.curation!=='人工选图'||pick==='auto'&&r.curation!=='规则筛选')return false;let v=get(r.id);if(pick==='new'&&v.vote||pick==='note'&&!v.note||(pick==='like'||pick==='reject')&&v.vote!==pick)return false;
  let s=[text(r),r.id,r.paper,r.sourceTitle,r.authors,r.venue,label(r.venue),r.sourceVenue,r.year,r.doi,v.note,...v.reasons,r.desc,r.category,r.license,...(r.scenarios||[])].join(' ').toLowerCase();
  return !term||term.split(/\s+/).every(w=>s.includes(w))
@@ -336,7 +349,7 @@ function draw(){
   $('#status').innerHTML+='<button id="savedLinks">原文链接 ('+links.length+')</button>';
   $('#savedLinks').onclick=()=>savedSources(links)
  }
- if($('#reset'))$('#reset').onclick=()=>reset(tab);if($('#manage'))$('#manage').onclick=exportDialog;
+ if($('#reset'))$('#reset').onclick=()=>{reset(tab);saveFilter()};if($('#manage'))$('#manage').onclick=exportDialog;
  if(fav)results=sourceGroups(results).flat();
  $('#list').innerHTML=(fav?groupedCards():results.slice(0,limit).map(card).join(''))||'<div class="blank"><h2>'+(state?'没有匹配的图':'还没有喜欢的图')+'</h2><p>'+(state?'换个关键词，或放宽筛选条件。':'点击图卡上的爱心，喜欢的图就会出现在这里。')+'</p><button class="primary" id="again">'+(state?'清除筛选':'浏览图库')+'</button></div>';
  if((!results.length||!limit)&&broken){
@@ -371,7 +384,7 @@ function infoPanel(r){
  const pre='examples/'+r.id;
  return '<p class="small">'+esc(r.desc)+'</p><h3>切换合成数据</h3><select id="sample" aria-label="示例场景">'+r.scenarios.map((s,i)=>'<option value="'+(i+1)+'">'+(i+1)+'　'+esc(s)+'</option>').join('')+'</select><div class="actions">'+dl('code/'+r.file,'Python 源码')+'<a class="neutral" id="csvSample" download>当前 CSV</a></div><pre id="run"></pre><p class="hint">在同一文件夹放入脚本和 CSV 即可运行。依赖 NumPy、Matplotlib、SciPy 和 NetworkX。矢量文件为首组示例。</p><div class="actions">'+dl(pre+'.svg','首组 SVG')+dl(pre+'.pdf','首组 PDF')+'</div>'
  }
- return '<div class="paper">'+esc(r.paper)+'</div><p class="small">'+esc(r.authors)+' · '+r.year+'</p><div class="links">'+external(r.source,'查看图源')+external(r.url,'正式论文')+'</div><p class="hint" style="margin-top:12px">'+esc(r.version)+' · Fig. '+esc(r.fig)+(r.page?' · PDF 第 '+r.page+' 页':'')+' · '+r.curation+'<br>'+esc(r.sourceID)+'<br>DOI　'+esc(r.doi)+'</p><div class="actions"><button class="neutral" id="copy">复制图源</button><button class="neutral" id="bib">BibTeX</button></div><p class="small">'+external(r.license_url,esc(r.license))+'</p><p class="hint">'+esc(r.usage)+'</p><p class="hint" style="margin-top:10px">'+external(r.metadata,'Crossref 被引 '+r.cites.toLocaleString()+' 次')+'<br>记录索引日期 '+r.indexed+'</p>'
+ return '<div class="paper">'+esc(r.paper)+'</div><p class="small">'+esc(r.authors)+' · '+r.year+'</p><div class="links">'+external(r.source,r.page?'查看 PDF':'查看图源')+(r.asset_page&&r.page?external(r.asset_page,'作者稿图注'):'')+external(r.url,'正式论文')+'</div><p class="hint" style="margin-top:12px">'+esc(r.version)+' · Fig. '+esc(r.fig)+(r.page?' · PDF 第 '+r.page+' 页':'')+' · '+r.curation+'<br>'+esc(r.sourceID)+'<br>DOI　'+esc(r.doi)+'</p><div class="actions"><button class="neutral" id="copy">复制图源</button><button class="neutral" id="bib">BibTeX</button></div><p class="small">'+external(r.license_url,esc(r.license))+'</p><p class="hint">'+esc(r.usage)+'</p><p class="hint" style="margin-top:10px">'+external(r.metadata,'Crossref 被引 '+r.cites.toLocaleString()+' 次')+'<br>记录索引日期 '+r.indexed+'</p>'
 }
 function updateButtons(){
  const p=get(openList[current].id);
@@ -398,7 +411,7 @@ function show(index){
   try{await navigator.clipboard.writeText(r.cite||citationLine(r));target.textContent='已复制'}catch{target.insertAdjacentHTML('afterend','<textarea readonly>'+esc(r.cite||citationLine(r))+'</textarea>');target.nextElementSibling.select()}
  }}
 }
-detail.onclose=()=>{limit=Math.max(limit,Math.min(120,Math.ceil((current+1)/24)*24));draw();if(location.hash)history.replaceState(null,'',location.pathname+location.search+(tab==='gallery'?'':'#'+tab))};
+detail.onclose=()=>{limit=Math.max(limit,Math.min(120,Math.ceil((current+1)/24)*24));draw();if(location.hash)saveFilter()};
 function popup(title,body){
  pop.innerHTML='<div class="line"><h2>'+title+'</h2>'+btn('x','关闭','popx')+'</div>'+body;
  pop.setAttribute('aria-label',title);if(!pop.open)pop.showModal();$('#popx').onclick=()=>pop.close()
@@ -406,9 +419,9 @@ function popup(title,body){
 function exportDialog(){
  const items=DATA.filter(r=>prefs[r.id]).map(r=>({id:r.id,title:r.title,venue:r.venue,doi:r.doi,fig:r.fig,source:r.source,license:r.license,tags:r.tags,...get(r.id)}));
  const liked=voted('like'),keys=[...new Set(liked.filter(r=>r.key).map(r=>r.key))];
- popup('我的绘图偏好','<p class="small">收藏和历史仅保存在当前浏览器。这里导出当前论文的选择与备注。换网站或换设备时，可用 JSON 迁移。</p><div class="pair"><div class="small"><b>'+liked.length+'</b>喜欢</div><div class="small"><b>'+voted('reject').length+'</b>不喜欢</div></div><div class="actions"><button class="primary" id="saveJson">'+ic('export')+'下载偏好 JSON</button><button class="neutral" id="readJson">导入偏好</button><button class="neutral" id="mine" '+(keys.length?'':'disabled')+'>喜欢的论文 BibTeX ('+keys.length+')</button></div><p class="hint">导入会合并本地选择，相同图号使用导入值。仅写备注或选择细节的图也会保留。</p><hr><h3>完整图源与引用</h3><div class="actions">'+dl('figure_sources.csv','5,200 张图源')+dl('references.bib','1,240 篇 BibTeX')+dl('paper_citations.csv','论文被引记录')+dl('venue_summary.csv','来源汇总')+'</div>');
+ popup('我的绘图偏好','<p class="small">收藏和历史仅保存在当前浏览器。这里导出当前论文的选择与备注。换网站或换设备时，可用 JSON 迁移。</p><div class="pair"><div class="small"><b>'+liked.length+'</b>喜欢</div><div class="small"><b>'+voted('reject').length+'</b>不喜欢</div></div><div class="actions"><button class="primary" id="saveJson">'+ic('export')+'下载偏好 JSON</button><button class="neutral" id="readJson">导入偏好</button><button class="neutral" id="mine" '+(keys.length?'':'disabled')+'>喜欢的论文 BibTeX ('+keys.length+')</button></div><p class="hint">导入会合并本地选择，相同图号使用导入值。仅写备注或选择细节的图也会保留。</p><hr><h3>完整图源与引用</h3><div class="actions">'+dl('figure_sources.csv',numbers(DATA.filter(r=>r.key).length)+' 张图源')+dl('references.bib',numbers(Object.keys(BIB).length)+' 篇 BibTeX')+dl('paper_citations.csv','论文被引记录')+dl('venue_summary.csv','来源汇总')+'</div>');
  if(isPublic){
-  const box=$('#popup .actions:last-child');box.innerHTML=['figures','bib','papers','venues'].map((k,i)=>'<button class="neutral" data-index="'+k+'">'+['5,200 张图源','1,240 篇 BibTeX','论文被引记录','来源汇总'][i]+'</button>').join('');
+  const box=$('#popup .actions:last-child');box.innerHTML=['figures','bib','papers','venues'].map((k,i)=>'<button class="neutral" data-index="'+k+'">'+[numbers(DATA.filter(r=>r.key).length)+' 张图源',numbers(Object.keys(BIB).length)+' 篇 BibTeX','论文被引记录','来源汇总'][i]+'</button>').join('');
   box.onclick=e=>{if(e.target.dataset.index)downloadIndex(e.target.dataset.index)}
  }
  $('#saveJson').onclick=()=>out('FigureAtlas_Preferences.json',JSON.stringify({schema:'figure-atlas.v1.0',project:active().name,targetVenue:chosenVenue,palette:scheme,exported:new Date().toISOString(),items},null,2));
@@ -427,7 +440,7 @@ $('#upload').onchange=async e=>{
  persist();pop.close();bar();draw();notify('已导入 '+n+' 条偏好')
  }catch{pop.close();notify('请选择从本图库导出的偏好 JSON')}e.target.value=''
 };
-$('#help').onclick=$('#credit').onclick=()=>popup('关于这份图选','<p class="small">喜欢图卡后，点「复制给 Codex」，将提示词与数据交给 Codex。没有选择时可让它自动选图。「提示词」中可选填主题与文件名。</p><p class="small">首批 200 张为人工精选，新增 5,000 张为基于论文主题、图注、来源许可和图像质量的规则筛选。自动标签仅用于检索。图号与 PDF 页码或原图锚点按展示版本记录，年份以论文引用信息为主，部分论文的在线年与卷期年不同。</p><p class="small">点击图片放大，按左右方向键换图，按 L 喜欢、X 不喜欢、Esc 关闭。点击爱心可取消喜欢，筛选「不喜欢」可重新查看。</p><p class="small">图稿版权归原权利人。公开站从原站按需加载可预览图片。图库只展示有图片的条目。另有 177 条记录仅提供 PDF 页码和原文链接，保留在完整图源索引中。每张图均可复制图源和下载对应论文的 BibTeX。记录的许可来自稿件或论文，转载前还需核对图注与第三方素材。模板均为独立编写，使用合成示例。</p><p class="small">2026-12-26 读取的 Crossref 记录按 DOI 去重统计。索引时间各异，被引数按论文计，不能解读为某张图被使用的次数。</p><div class="links">'+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')+external('https://www.crossref.org/services/cited-by/','Crossref')+'</div><div class="actions"><button class="primary" onclick="exportDialog()">图源与引用下载</button></div>');
+$('#help').onclick=$('#credit').onclick=()=>popup('关于这份图选','<p class="small">喜欢图卡后，点「复制给 Codex」，将提示词与数据交给 Codex。没有选择时可让它自动选图。「提示词」中可选填主题与文件名。</p><p class="small">首批精选 200 张，随后按主题、图注、许可和图像质量筛入 5,000 张。本次从 82 篇论文中另选 261 张，在「偏好筛选」中点「本次新增」即可查看。自动标签仅用于检索。图号与 PDF 页码或原图锚点按展示版本记录，年份以论文引用信息为主，部分论文的在线年与卷期年不同。</p><p class="small">点击图片放大，按左右方向键换图，按 L 喜欢、X 不喜欢、Esc 关闭。点击爱心可取消喜欢，筛选「不喜欢」可重新查看。</p><p class="small">图稿版权归原权利人。公开站从原站按需加载可预览图片。图库只展示有图片的条目。只有 PDF 定位、以文字为主或内容重复的条目，留在完整索引中供查证。作者稿的图号和版式可能与正式论文不同。每张图均可复制图源和下载对应论文的 BibTeX。记录的许可来自稿件或论文，转载前还需核对图注与第三方素材。模板均为独立编写，使用合成示例。</p><p class="small">2026-12-26 读取的 Crossref 记录按 DOI 去重统计。索引时间各异，被引数按论文计，不能解读为某张图被使用的次数。</p><div class="links">'+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')+external('https://www.crossref.org/services/cited-by/','Crossref')+'</div><div class="actions"><button class="primary" onclick="exportDialog()">图源与引用下载</button></div>');
 $('#export').onclick=exportDialog;
 for(let el of [detail,pop])el.addEventListener('click',e=>{if(e.target===el){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}});
 document.addEventListener('keydown',e=>{
@@ -439,6 +452,11 @@ document.addEventListener('keydown',e=>{
 });
 function deep(){
  const id=location.hash.slice(1);
+ if(id==='recent'){reset('gallery','','recent');return}
+ if(id.startsWith('venue=')){
+  const name=venues.find(v=>encodeURIComponent(v)===id.slice(6));
+  reset('gallery',name||'');return
+ }
  if(id==='styles'){styleBox();return}
  if(id==='colours'){colourBox();return}
  if(id==='history'){showLog();return}
@@ -459,7 +477,7 @@ const projectHome='https://github.com/Hhw03/NetworkFigureAtlas';
 function makePrompt(rows) {
  const selected=rows||voted('like');
  const lines=[
- '请使用 $network-figure-atlas（Network Figure Atlas v1.1）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
+ '请使用 $network-figure-atlas（Network Figure Atlas v1.2）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
  subject.trim()?'本次主题为「'+subject.trim()+'」。':'根据我这次的说明和数据判断最适合展示的科学问题。',
  dataName.trim()?'请读取「'+dataName.trim()+'」。':'直接读取随附文件或当前项目中与任务对应的数据。请自行理解表头并适配字段，保留单位、样本量和不确定性。缺少真实数据时告诉我最少需要补什么。'
  ];
@@ -525,7 +543,8 @@ function spriteNode(r){let wrap=document.createElement('div');wrap.innerHTML=spr
 function mainPic(r){return r.sprite===undefined?'img/'+r.image:r.asset}
 
 
-reset('gallery');deep();window.addEventListener('hashchange',deep);
+if(!/^#(venue=|recent$)/.test(location.hash))reset('gallery');
+deep();window.addEventListener('hashchange',deep);
 if(!canStore)notify('无法本地保存，请记得导出偏好');
 window.addEventListener('storage',e=>{
  if(e.key!==storageKey||!e.newValue||pop.open||detail.open)return;
