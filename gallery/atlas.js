@@ -302,7 +302,7 @@ function select(opt,def,val,id){return '<label class="choose"><select aria-label
 // Sort the full filtered set before paging. The original index stays in editorial order.
 const orderChoices = [
   ['newest','年份从新到旧'], ['oldest','年份从旧到新'],
-  ['venue','期刊 / 会议 A–Z'], ['venue-desc','期刊 / 会议 Z–A'], ['cited','论文被引从高到低']
+  ['venue','期刊/会议 A–Z'], ['venue-desc','期刊/会议 Z–A'], ['cited','高被引优先']
 ];
 const orderKey = 'figure-atlas.gallery-order.v1';
 const collator = new Intl.Collator('en',{numeric:true,sensitivity:'base'});
@@ -336,7 +336,7 @@ function sortControl(){
   input.classList.toggle('active',!!orderBy);
   input.title=input.selectedOptions[0].textContent;
   box.dataset.order=orderBy;
-  box.querySelector('.choose').dataset.short={'':'默认排序',newest:'新到旧',oldest:'旧到新',venue:'期刊 A–Z','venue-desc':'期刊 Z–A',cited:'被引量'}[orderBy];
+  box.querySelector('.choose').dataset.short={'':'默认排序',newest:'新到旧',oldest:'旧到新',venue:'期刊 A–Z','venue-desc':'期刊 Z–A',cited:'高被引'}[orderBy];
  };
  input.onchange=()=>{
   orderBy=input.value;
@@ -385,7 +385,7 @@ function filter(){limit=24;draw()}
 function metadata(r){
  const cites=tab==='gallery'&&orderBy==='cited'&&Number.isFinite(r.cites)?
    '<em>·</em><span class="item-cites">被引 '+numbers(r.cites)+'</span>':'';
- return '<div class="meta"><span class="name" title="'+esc(label(r.venue))+'">'+esc(label(r.venue))+'</span><em>·</em><span>'+(r.file?'合成示例':r.year)+'</span><em>·</em><span>'+(r.file?r.id:'Fig. '+esc(r.fig))+'</span>'+cites+'</div>';
+ return '<div class="meta"><span class="name" title="'+esc(label(r.venue))+'">'+esc(label(r.venue))+'</span><em>·</em><span'+(r.file?'':' class="item-year"')+'>'+(r.file?'合成示例':r.year)+'</span><em>·</em><span>'+(r.file?r.id:'Fig. '+esc(r.fig))+'</span>'+cites+'</div>';
 }
 function card(r,i){
  let v=get(r.id).vote,yes=v==='like',title=esc(r.title);
@@ -421,7 +421,7 @@ function draw(){
  }
  if(tab==='gallery'&&orderBy==='cited'){
   const asOf=document.createElement('span');
-  asOf.textContent='按论文被引量排序 · Crossref 记录于 2026 年 12 月 26 日';
+  asOf.textContent='论文被引量 · Crossref 截至 2026-12-26';
   $('#status').append(asOf);
  }
  if($('#reset'))$('#reset').onclick=()=>{reset(tab);saveFilter()};if($('#manage'))$('#manage').onclick=exportDialog;

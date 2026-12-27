@@ -136,10 +136,13 @@ footer{flex-wrap:wrap}.sub{line-height:1.6}#status{flex-wrap:wrap}.small-fig{fon
  .head nav{gap:9px}.head{gap:8px}.tools{gap:5px}
 }
 @media(max-width:770px){
- .tools #help{padding:0 3px;min-height:36px}
+ .tools #help{padding:0 3px;min-height:36px;outline-offset:0}
  .tools #export{display:none}
  .head nav{overflow-x:auto;scrollbar-width:none}
  .head nav button{flex-shrink:0}
+}
+@media(max-width:640px){
+ #list.large .meta:has(.item-cites)>.item-cites,#list.large .meta:not(:has(.item-cites))>.item-year{display:inline}
 }
 @media(max-width:560px){
  .tools #help i{display:none}.head .tools{gap:8px}
