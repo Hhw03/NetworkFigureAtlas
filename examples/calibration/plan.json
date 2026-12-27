@@ -1,0 +1,407 @@
+{
+  "kind": "framework",
+  "status": "ready",
+  "task": "Which collaborations form next?",
+  "style": {
+    "first": "A",
+    "width_mm": 174,
+    "font": "Arial",
+    "colours": [
+      "#000000",
+      "#D00000"
+    ],
+    "marker": "o",
+    "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。",
+    "number_font": "Times New Roman",
+    "venue": "KDD",
+    "calibration": {
+      "sha256": "a58059d31d128709d5c7c18283387508f10eeff6100093a0379d04680bc104ef",
+      "inputs": {
+        "node_pt": {
+          "group": "pooled",
+          "n": 16,
+          "figures": 19,
+          "q1": 5.97736,
+          "median": 7.05139,
+          "q3": 11.21335
+        },
+        "inner_pt": {
+          "group": "pooled",
+          "n": 4,
+          "figures": 5,
+          "q1": 6.086,
+          "median": 7.3478,
+          "q3": 8.89096
+        },
+        "node_font": {
+          "group": "pooled",
+          "n": 4,
+          "figures": 5,
+          "q1": 1.44986,
+          "median": 1.48757,
+          "q3": 1.53978
+        },
+        "edge_pt": {
+          "group": "pooled",
+          "n": 16,
+          "figures": 19,
+          "q1": 0.55876,
+          "median": 0.70661,
+          "q3": 1.11381
+        },
+        "edge_L": {
+          "group": "pooled",
+          "n": 16,
+          "figures": 19,
+          "q1": 0.0,
+          "median": 19.51943,
+          "q3": 49.937
+        },
+        "edge_node": {
+          "group": "pooled",
+          "n": 16,
+          "figures": 19,
+          "q1": 0.08239,
+          "median": 0.11646,
+          "q3": 0.13471
+        },
+        "gap_node": {
+          "group": "pooled",
+          "n": 16,
+          "figures": 19,
+          "q1": 1.016,
+          "median": 1.40149,
+          "q3": 2.49156
+        },
+        "axis_pt": {
+          "group": "pooled",
+          "n": 36,
+          "figures": 61,
+          "q1": 0.21801,
+          "median": 0.33404,
+          "q3": 0.55822
+        },
+        "tick_pt": {
+          "group": "pooled",
+          "n": 36,
+          "figures": 61,
+          "q1": 5.60677,
+          "median": 6.99378,
+          "q3": 8.25221
+        },
+        "tick_word": {
+          "group": "pooled",
+          "n": 30,
+          "figures": 51,
+          "q1": 0.91307,
+          "median": 1.0,
+          "q3": 1.09291
+        },
+        "line_pt": {
+          "group": "KDD",
+          "n": 5,
+          "figures": 8,
+          "q1": 0.43587,
+          "median": 0.7857,
+          "q3": 0.81752
+        },
+        "line_axis": {
+          "group": "pooled",
+          "n": 30,
+          "figures": 43,
+          "q1": 1.40013,
+          "median": 2.06252,
+          "q3": 3.99066
+        },
+        "method_pt": {
+          "group": "pooled",
+          "n": 8,
+          "figures": 8,
+          "q1": 5.98041,
+          "median": 6.8709,
+          "q3": 7.85783
+        }
+      },
+      "values": {
+        "letter_pt": 7.1708,
+        "diameter_pt": 10.6671,
+        "plain_pt": 7.0514,
+        "spacing": 2.4015,
+        "edge_pt": 0.8405,
+        "axis_pt": 0.3567,
+        "curve_pt": 0.7603,
+        "tick_pt": 7.2906,
+        "heading_pt": 8.1077
+      },
+      "bounds": {
+        "letter_pt": [
+          6.8,
+          7.8
+        ],
+        "diameter_pt": [
+          10.5,
+          13.8
+        ],
+        "plain_pt": [
+          5,
+          8
+        ],
+        "spacing": [
+          2.2,
+          3.7
+        ],
+        "edge_pt": [
+          0.5,
+          1.03
+        ],
+        "axis_pt": [
+          0.32,
+          0.75
+        ],
+        "curve_pt": [
+          0.64,
+          1.26
+        ],
+        "tick_pt": [
+          6.6,
+          8
+        ],
+        "heading_pt": [
+          7.9,
+          8.8
+        ]
+      }
+    },
+    "preference": {
+      "votes": {},
+      "recommended": null
+    },
+    "selected": "A",
+    "source": "composition",
+    "framework_ink": {
+      "topology": "#000000",
+      "accent": "#D00000"
+    },
+    "strict_fonts": false
+  },
+  "panels": [
+    {
+      "role": "graph",
+      "show": "Past collaborations",
+      "why": "9 个节点，15 条训练边。",
+      "columns": []
+    },
+    {
+      "role": "neighbors",
+      "show": "Shared collaborators",
+      "why": "以 AB 为例。每个共同邻居贡献其度数的倒数，和为 1.0833。",
+      "columns": []
+    },
+    {
+      "role": "ranking",
+      "show": "Rank unseen pairs",
+      "why": "21 对训练期未连边的节点按分数降序排列。前五为 AB、BH、AG、BF、CI。",
+      "columns": []
+    },
+    {
+      "role": "future",
+      "show": "Check future links",
+      "why": "前五名中有 3 对在留出期新增。共有 4 条新增边。",
+      "columns": []
+    }
+  ],
+  "checks": [
+    "先用训练图排序，再读取留出边。分数并列时按节点对字母顺序排列，并列组内的先后没有统计意义。",
+    "A 版将第 3、4 步放在同一坐标系。方块是新增边，空心圆是未新增的候选，竖虚线分隔前五名和其余候选。B、C 版的最后一图用实线与虚线区分命中与漏掉的新增边。",
+    "示例用于解释算法。它不构成泛化性能证据。"
+  ],
+  "calculation": {
+    "top": [
+      "AB",
+      "BH",
+      "AG",
+      "BF",
+      "CI"
+    ],
+    "order": [
+      "AB",
+      "BH",
+      "AG",
+      "BF",
+      "CI",
+      "CD",
+      "CE",
+      "DE",
+      "AI",
+      "CF",
+      "CG",
+      "DF",
+      "DG",
+      "DH",
+      "DI",
+      "EH",
+      "EI",
+      "FH",
+      "GI",
+      "FI",
+      "GH"
+    ],
+    "cutoff": {
+      "first": 5,
+      "last": 5,
+      "slots": 1,
+      "hit_range": [
+        3,
+        3
+      ],
+      "ties": [
+        "CI"
+      ]
+    },
+    "shared": {
+      "C": 3,
+      "D": 2,
+      "E": 4
+    },
+    "score": {
+      "AB": 1.0833333333333333,
+      "AG": 0.5833333333333334,
+      "AI": 0.3333333333333333,
+      "BF": 0.5833333333333334,
+      "BH": 0.8333333333333334,
+      "CD": 0.4,
+      "CE": 0.4,
+      "CF": 0.2,
+      "CG": 0.2,
+      "CI": 0.5333333333333333,
+      "DE": 0.4,
+      "DF": 0.2,
+      "DG": 0.2,
+      "DH": 0.2,
+      "DI": 0.2,
+      "EH": 0.2,
+      "EI": 0.2,
+      "FH": 0.2,
+      "FI": 0.0,
+      "GH": 0.0,
+      "GI": 0.2
+    },
+    "train": [
+      "AC",
+      "AD",
+      "AE",
+      "AF",
+      "AH",
+      "BC",
+      "BD",
+      "BE",
+      "BG",
+      "BI",
+      "CH",
+      "EF",
+      "EG",
+      "FG",
+      "HI"
+    ],
+    "test": [
+      "AB",
+      "AG",
+      "CI",
+      "DI"
+    ],
+    "pair": "AB",
+    "hit": [
+      "AB",
+      "AG",
+      "CI"
+    ]
+  },
+  "input": "framework.json",
+  "input_sha256": "d27a829cb9fdffbd31db0955fb18e0ca3606553bda1f0baf2dacb3f6fc93de78",
+  "variants": [
+    "训练网络、局部贡献、所有候选的排名与验证",
+    "四步分区对照",
+    "单栏纵排，沿步骤阅读"
+  ],
+  "origin": "内置合成示例",
+  "audits": {
+    "A": {
+      "fonts": [
+        "Arial-BoldMT",
+        "ArialMT",
+        "TimesNewRomanPS-ItalicMT",
+        "TimesNewRomanPSMT"
+      ],
+      "embedded": true,
+      "width_mm": 174.0,
+      "original_mm": 174.0,
+      "smallest_text_pt": 6.9,
+      "raster_objects": 0,
+      "checks": "PDF + source geometry + tagged SVG edges",
+      "status": "no_automatic_flags",
+      "warnings": [],
+      "flag_count": 0,
+      "manual_review": "Check scientific meaning, edge crossings, legend association and grayscale preview.",
+      "edge_strokes": {
+        "topology": {
+          "#000000": 21
+        }
+      }
+    },
+    "B": {
+      "fonts": [
+        "Arial-BoldMT",
+        "ArialMT",
+        "TimesNewRomanPS-BoldMT",
+        "TimesNewRomanPS-ItalicMT",
+        "TimesNewRomanPSMT"
+      ],
+      "embedded": true,
+      "width_mm": 136.0,
+      "original_mm": 136.0,
+      "smallest_text_pt": 7.17,
+      "raster_objects": 0,
+      "checks": "PDF + source geometry + tagged SVG edges",
+      "status": "no_automatic_flags",
+      "warnings": [],
+      "flag_count": 0,
+      "manual_review": "Check scientific meaning, edge crossings, legend association and grayscale preview.",
+      "edge_strokes": {
+        "topology": {
+          "#000000": 36
+        },
+        "new": {
+          "#d00000": 4
+        }
+      }
+    },
+    "C": {
+      "fonts": [
+        "Arial-BoldMT",
+        "ArialMT",
+        "TimesNewRomanPS-BoldMT",
+        "TimesNewRomanPS-ItalicMT",
+        "TimesNewRomanPSMT"
+      ],
+      "embedded": true,
+      "width_mm": 94.0,
+      "original_mm": 94.0,
+      "smallest_text_pt": 7.15,
+      "raster_objects": 0,
+      "checks": "PDF + source geometry + tagged SVG edges",
+      "status": "no_automatic_flags",
+      "warnings": [],
+      "flag_count": 0,
+      "manual_review": "Check scientific meaning, edge crossings, legend association and grayscale preview.",
+      "edge_strokes": {
+        "topology": {
+          "#000000": 36
+        },
+        "new": {
+          "#d00000": 4
+        }
+      }
+    }
+  },
+  "selected_file": "A/figure.svg"
+}

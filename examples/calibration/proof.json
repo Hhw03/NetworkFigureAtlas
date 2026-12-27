@@ -1,0 +1,23 @@
+{
+  "fonts": [
+    "Arial-BoldMT",
+    "ArialMT",
+    "TimesNewRomanPS-ItalicMT",
+    "TimesNewRomanPSMT"
+  ],
+  "embedded": true,
+  "width_mm": 174.0,
+  "original_mm": 174.0,
+  "smallest_text_pt": 6.9,
+  "raster_objects": 0,
+  "checks": "PDF + source geometry + tagged SVG edges",
+  "status": "no_automatic_flags",
+  "warnings": [],
+  "flag_count": 0,
+  "manual_review": "Check scientific meaning, edge crossings, legend association and grayscale preview.",
+  "edge_strokes": {
+    "topology": {
+      "#000000": 21
+    }
+  }
+}

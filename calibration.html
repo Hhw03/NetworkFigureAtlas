@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一张图，三种排印 · Figure Atlas</title>
+<link rel="icon" href="gallery/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gallery/atlas.css?v=1.4.0">
+<style>
+body{background:#fff;min-height:100vh} .wrap{width:min(1100px,91vw);margin:auto}
+.wrap .bar,.links,.switch,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px}
+.wrap .bar{padding:18px 0;justify-content:space-between}
+.wrap a,.actions button{color:#2252b0;font-size:14px}
+#brand{color:#172032}.wrap a:hover,.actions button:hover{text-decoration:underline}
+main.wrap{padding:32px 0 55px}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:0 0 6px}
+.wrap p{font-size:15px;line-height:1.75;color:#414e62}
+.switch{margin:22px 0 0;gap:25px;border-bottom:1px solid #d6ddea}
+.switch button{border-bottom:3px solid transparent;padding:11px 1px;font-size:15px}
+.switch button[aria-pressed=true]{color:#1a4ccc;border-color:currentColor;font-weight:650}
+section{border-top:1px solid var(--line);padding-top:18px;margin-top:25px}
+.wrap .actions{min-height:42px;justify-content:space-between;gap:12px}
+figure{margin:25px 0 8px}.canvas{display:block;width:100%;background:white}
+#preview{display:block;width:100%;height:auto;aspect-ratio:1644 / 510;object-fit:contain}
+#stage{overflow:auto}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 15px}
+.numbers>div{border-left:2px solid #cbd5e5;padding-left:14px}
+dt{font-size:13px;color:#525e71}dd{font:24px/1.6 'Times New Roman',serif;margin:0;color:#121826}
+h2{font-size:19px;margin:0 0 9px}.links{gap:16px}
+#caption{flex:1;min-width:min(390px,100%)}.actions #copy{font:600 14px/1.4 inherit;background:#234fba;color:#fff;border-radius:7px;padding:10px 17px}
+#prompt{font:14px/1.7 inherit;white-space:pre-wrap;color:#364156;padding:12px;background:#f4f6fa}summary{cursor:pointer;color:#2252b0;font-size:14px;margin-top:12px}
+@media(max-width:690px){main.wrap{padding-top:19px}.wrap .bar{gap:8px;padding:11px 0}#brand span{font-size:20px}.bar .links a:last-child{display:none}.switch{gap:17px;margin-top:10px}.switch button{font-size:14px}.numbers{grid-template-columns:1fr 1fr}.numbers dd{font-size:22px}.wrap p{font-size:14px}figure{margin:17px 0 10px}.links{gap:12px}.switch button:last-child{margin-left:auto}.wrap a{font-size:13px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="bar">
+<a id="brand" href="./"><img src="gallery/mark.svg" width="29" height="29" alt=""><span>Figure Atlas</span></a>
+<div class="links"><a href="./#studio-links">试画框架图</a><a href="./#studio-data">用自己的数据</a><a href="https://github.com/Hhw03/NetworkFigureAtlas">GitHub</a></div>
+</div></div></header>
+<main class="wrap">
+<h1>同一张图，换字体有多大区别？</h1>
+<p>这张合成网络有 9 位作者、15 条历史合作关系。三版使用同一份输入和 174 mm 画幅，21 对候选的得分与排名完全相同。</p>
+<div class="switch" role="group" aria-label="切换排印方案">
+<button data-version="original" aria-pressed="false">原版</button>
+<button data-version="fonts" aria-pressed="false">只换字体</button>
+<button data-version="measured" aria-pressed="true">实测校准</button>
+<button id="zoom" style="margin-left:auto" aria-pressed="false">放大</button>
+</div>
+<figure><div id="stage"><img id="preview" class="canvas" src="examples/calibration/measured.png?v=1.4.0" alt="过去合作网络、共同合作者贡献和所有候选的排名"></div>
+<dl class="numbers" aria-live="polite">
+<div><dt>黑边线宽</dt><dd id="line">0.84 pt</dd></div><div><dt>左图节点直径</dt><dd id="node">10.67 pt</dd></div>
+<div><dt>左图最近邻净距中位数</dt><dd id="gap">22.34 pt</dd></div><div><dt>数字刻度字号</dt><dd id="tick">7.29 pt</dd></div>
+</dl>
+<figcaption class="actions"><p id="caption" aria-live="polite">英文用 Arial，数字用 Times New Roman。根据论文样本缩小带字节点，略微加粗纯黑边，减细坐标轴。</p>
+<div class="links"><a id="svg" download href="examples/framework/links/A.svg">可编辑 SVG</a><a id="pdf" download href="examples/framework/links/A.pdf">PDF</a><button id="copy">复制给 Codex</button></div></figcaption>
+</figure>
+<details id="instructions"><summary>查看这版的绘图要求</summary><div id="prompt"></div></details>
+<section>
+<h2>为什么只用 19 张图来定网络边宽？</h2>
+<p>我们核对了 9 个来源、73 篇论文中的 200 张图。103 张图至少有一项能测量。要量小型网络示意图，直线两端还得能对应到节点。符合这一条件的有 16 篇论文中的 19 张图。每篇论文只投一票，边宽中位数为 0.71 pt。图中节点要容纳字母，又要保持纯黑，换算后用 0.84 pt。节点内字号只得到 4 篇论文的支持，仍需按最终栏宽试读。</p>
+<p style="margin-top:7px">预览图固定了字形。SVG 依赖本机字体，核对印刷效果请打开嵌入字体的 PDF。三版均为方法演示，示例数据不代表实证结论。</p>
+<div class="links" style="margin-top:14px">
+<a href="https://github.com/Hhw03/NetworkFigureAtlas/blob/main/skills/network-figure-atlas/references/calibration.md">查看测量方法</a>
+<a href="skills/network-figure-atlas/references/sample.tsv" download>论文与图号</a>
+<a href="skills/network-figure-atlas/references/measurements.tsv" download>逐图测量表</a>
+<a href="examples/calibration/plan.json" download>校准参数</a>
+<a href="https://github.com/Hhw03/NetworkFigureAtlas/blob/main/skills/network-figure-atlas/references/calibration-prompt.md">复用测量提示词</a>
+</div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const states={
+ original:['0.68','13.71','23.08','6.90','原版使用 Liberation Sans。英文、数字和公式沿用同一款无衬线字体。','沿用 v1.3.1 的几何参数和 Liberation Sans，保持纯黑结构边。绘制框架时使用 --font-only 固定旧几何，另按本要求将文字统一为 Liberation Sans。'],
+ fonts:['0.68','13.71','23.08','6.90','英文改用 Arial，数字改用 Times New Roman，公式变量用斜体。节点、边宽和间距都保持原值。','英文用 Arial，数字用 Times New Roman，公式变量用斜体。compose 使用 --font-only，保留原版布局和线宽。'],
+ measured:['0.84','10.67','22.34','7.29',$('caption').textContent,'英文用 Arial，数字与刻度用 Times New Roman，数学变量用斜体。用默认实测参数。按用途选取线宽、节点大小、明度、间距和字号比例，小型示意网络用不透明纯黑结构边。报告采用的参数与支持论文数。']
+};
+function select(key) {
+ const data=states[key];
+ const path=key==='measured'?'examples/framework/links/A':'examples/calibration/'+key;
+ document.querySelectorAll('[data-version]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.version===key)));
+ $('preview').src='examples/calibration/'+key+'.png?v=1.4.0';
+ ['svg','pdf'].forEach(ext=>$(ext).href=path+'.'+ext+'?v=1.4.0');
+ ['line','node','gap','tick'].forEach((id,i)=>$(id).textContent=data[i]+' pt');
+ $('caption').textContent=data[4];
+ $('prompt').textContent='请用 https://github.com/Hhw03/NetworkFigureAtlas 中的 network-figure-atlas，根据我提供的主题和数据画论文图。先找相近论文图，记录 DOI、版本和图号。'+data[5]+' 按最终栏宽检查遮挡、灰度可读性和 PDF 实际嵌入字体。保留我的数据、坐标含义和排序，给出可编辑 SVG、PDF 和可重画的 Python。';
+ $('copy').textContent='复制给 Codex';
+}
+document.querySelectorAll('[data-version]').forEach(b=>b.onclick=()=>select(b.dataset.version));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='已复制'}catch{$('instructions').open=true;$('copy').textContent='请复制下方文字'}};
+$('zoom').onclick=()=>{const on=$('zoom').getAttribute('aria-pressed')!=='true';$('preview').style.width=on?'max(150%, 940px)':'100%';$('zoom').textContent=on?'还原':'放大';$('zoom').setAttribute('aria-pressed',String(on))};
+select('measured');
+</script></body></html>

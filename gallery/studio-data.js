@@ -3,7 +3,7 @@ const studioRules={
  "default": {
   "first": "A",
   "width_mm": 176,
-  "font": "Liberation Sans",
+  "font": "Arial",
   "colours": [
    "#20678A",
    "#B24831",
@@ -11,13 +11,14 @@ const studioRules={
    "#735196"
   ],
   "marker": "o",
-  "notes": "先保证同量共轴、不同分组可辨。"
+  "notes": "先保证同量共轴、不同分组可辨。",
+  "number_font": "Times New Roman"
  },
  "venues": {
   "Nature Communications": {
    "first": "B",
    "width_mm": 180,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#126C83",
     "#B7422F",
@@ -25,12 +26,13 @@ const studioRules={
     "#AD7619"
    ],
    "marker": "o",
-   "notes": "机制与读数用相同对象、位置和符号。用一处变化解释另一处读数。"
+   "notes": "机制与读数用相同对象、位置和符号。用一处变化解释另一处读数。",
+   "number_font": "Times New Roman"
   },
   "Communications Physics": {
    "first": "A",
    "width_mm": 175,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#194B7F",
     "#B34821",
@@ -38,12 +40,13 @@ const studioRules={
     "#825994"
    ],
    "marker": "s",
-   "notes": "主图保留全参数范围。确有密集转变区才加局部图，并标范围。"
+   "notes": "主图保留全参数范围。确有密集转变区才加局部图，并标范围。",
+   "number_font": "Times New Roman"
   },
   "PRL": {
    "first": "C",
    "width_mm": 89,
-   "font": "STIXGeneral",
+   "font": "Arial",
    "colours": [
     "#222222",
     "#A42E2B",
@@ -51,12 +54,13 @@ const studioRules={
     "#16715C"
    ],
    "marker": "o",
-   "notes": "优先单栏。理论线配空心点，保留尺寸与边界条件，不从视觉坍缩断言临界行为。"
+   "notes": "优先单栏。理论线配空心点，保留尺寸与边界条件，不从视觉坍缩断言临界行为。",
+   "number_font": "Times New Roman"
   },
   "PRE": {
    "first": "C",
    "width_mm": 88,
-   "font": "STIXGeneral",
+   "font": "Arial",
    "colours": [
     "#222222",
     "#2B6193",
@@ -64,12 +68,13 @@ const studioRules={
     "#196B65"
    ],
    "marker": "^",
-   "notes": "机制放在预测量旁。若已有残差，先显示零线再讨论偏差。"
+   "notes": "机制放在预测量旁。若已有残差，先显示零线再讨论偏差。",
+   "number_font": "Times New Roman"
   },
   "TKDE": {
    "first": "B",
    "width_mm": 177,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#255887",
     "#AB4B24",
@@ -77,12 +82,13 @@ const studioRules={
     "#735785"
    ],
    "marker": "s",
-   "notes": "训练与评估明确分开。同一算法在各数据集的颜色、点形和顺序一致。"
+   "notes": "训练与评估明确分开。同一算法在各数据集的颜色、点形和顺序一致。",
+   "number_font": "Times New Roman"
   },
   "KDD": {
    "first": "A",
    "width_mm": 174,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#255F92",
     "#B0452A",
@@ -90,12 +96,13 @@ const studioRules={
     "#75518A"
    ],
    "marker": "o",
-   "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。"
+   "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。",
+   "number_font": "Times New Roman"
   },
   "TPAMI": {
    "first": "B",
    "width_mm": 178,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#225E89",
     "#A73D58",
@@ -103,12 +110,13 @@ const studioRules={
     "#846330"
    ],
    "marker": "D",
-   "notes": "并排对照输入、输出及失误，物理尺度和裁切位置保持一致。"
+   "notes": "并排对照输入、输出及失误，物理尺度和裁切位置保持一致。",
+   "number_font": "Times New Roman"
   },
   "VLDB": {
    "first": "A",
    "width_mm": 176,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#1A536D",
     "#BF5226",
@@ -116,12 +124,13 @@ const studioRules={
     "#007D75"
    ],
    "marker": "v",
-   "notes": "用同预算切片核对吞吐率、内存或延迟，标明没有实际测量的目标。"
+   "notes": "用同预算切片核对吞吐率、内存或延迟，标明没有实际测量的目标。",
+   "number_font": "Times New Roman"
   },
   "PNAS": {
    "first": "B",
    "width_mm": 178,
-   "font": "Liberation Sans",
+   "font": "Arial",
    "colours": [
     "#166A6A",
     "#B14929",
@@ -129,7 +138,8 @@ const studioRules={
     "#725180"
    ],
    "marker": "o",
-   "notes": "先显示主要关系，再在相同样本内定位机制。"
+   "notes": "先显示主要关系，再在相同样本内定位机制。",
+   "number_font": "Times New Roman"
   }
  },
  "variants": {
@@ -159,10 +169,305 @@ const studioRules={
    "突出实测点和偏离方向"
   ]
  },
+ "templateTail": "from matplotlib import font_manager as fm\ndef resolve_fonts(strict=False):\n    \"\"\"Only report fonts identified by their internal family, including on a fresh install.\"\"\"\n    import warnings\n    selected={}\n    for role,choices in [('label',('Arial','Liberation Sans','DejaVu Sans')),\n                         ('number',('Times New Roman','Liberation Serif','DejaVu Serif'))]:\n        for name in choices:\n            try:\n                path=fm.findfont(fm.FontProperties(family=name),fallback_to_default=False)\n                if fm.FontProperties(fname=path).get_name().casefold()==name.casefold():break\n            except ValueError:pass\n        else:raise ValueError('Missing font: '+choices[0])\n        if name!=choices[0]:\n            msg=f'{choices[0]} unavailable. Selected {name} for {role}.'\n            if strict:raise ValueError(msg)\n            warnings.warn(msg,stacklevel=2)\n        selected[role]=name\n    return selected\n\n\n\"\"\"Typography and axis rules for the portable CSV templates. Keep data encodings intact.\"\"\"\ndef finish(fig, family, values=None):\n    from matplotlib import font_manager as fm\n    from matplotlib.text import Text\n    import re\n    values=values or {}\n    names=resolve_fonts()\n    def numeric(s):\n        q=s.strip().replace('\\\\mathdefault','').replace('\\\\times','×')\n        return re.fullmatch(r'[()+0-9/−–.,eE$%{}^× -]+',q) and re.search('[0-9]',q)\n    for a in fig.axes:\n        # Force lazy tick creation before resolving text roles.\n        a.get_xticklabels()\n        a.get_yticklabels()\n    for t in fig.findobj(Text):\n        s=t.get_text()\n        if not s or re.search(r'[\\u3400-\\u9fff]',s):continue\n        t.set_fontfamily(names['number' if numeric(s) else 'label'])\n        t.set_math_fontfamily('stix')\n    width=values.get('axis_pt',.7)\n    for a in fig.axes:\n        if not a.axison or a.name!='rectilinear' or a.get_label()=='<colorbar>':continue\n        a.spines[:].set_linewidth(width)\n        a.tick_params(which='major',width=width)\n        if family in ('letter','physics') and all(a.spines[s].get_visible() for s in ('bottom','left')):\n            a.spines[:].set_visible(True)\n            a.tick_params(which='both',top=True,right=True,direction='in',pad=4.5)\n        elif family in ('benchmark','evidence'):\n            a.tick_params(which='major',direction='out')\n    return fig\n\nFAMILY='default'\nVALUES={'letter_pt': 7.1708, 'diameter_pt': 10.6671, 'plain_pt': 7.0514, 'spacing': 2.4015, 'edge_pt': 0.8405, 'axis_pt': 0.3558, 'curve_pt': 0.7573, 'tick_pt': 7.2906, 'heading_pt': 8.1077}\n\nTEMPLATE=__TEMPLATE__\nEXPECTED=__FIELDS__\n\nif __name__ == \"__main__\":\n    import csv, sys\n    from pathlib import Path\n    here=Path(__file__).resolve().parent\n    f=Path(sys.argv[1]) if len(sys.argv)>1 else here/(TEMPLATE+\".csv\")\n    out=Path(sys.argv[2]) if len(sys.argv)>2 else f.with_suffix(\"\")\n    out.parent.mkdir(parents=True,exist_ok=True)\n    with f.open(encoding=\"utf-8-sig\",newline=\"\") as fh:\n        rows=list(csv.DictReader(fh))\n    if not rows or not set(EXPECTED).issubset(rows[0]):\n        raise SystemExit(\"Required CSV columns: \"+\", \".join(EXPECTED))\n    fig=finish(draw(TEMPLATE,rows,FAMILY),FAMILY,VALUES)\n    mpl.rcParams.update({\"svg.fonttype\":\"none\",\"pdf.fonttype\":42})\n    for ext in (\"png\",\"pdf\",\"svg\"):\n        fig.savefig(str(out)+\".\"+ext,dpi=240,bbox_inches=\"tight\",pad_inches=.1)\n    plt.close(fig)\n",
  "ids": {
   "links": "framework-d27a829cb9fdffbd",
   "model": "framework-4198b1819af06cd2",
   "control": "framework-74e0217dd5632357"
  },
- "sample": "corpus,algorithm,work,success\nred,Base,10,0.47\nred,Base,20,0.61\nred,Base,30,0.71\nred,Base,50,0.8\nred,Local,10,0.32\nred,Local,20,0.67\nred,Local,40,0.75\nred,Local,50,0.83\nblue,Base,20,0.6\nblue,Base,40,0.72\nblue,Base,80,0.83\nblue,Local,10,0.5\nblue,Local,40,0.7\nblue,Local,60,0.78\n"
+ "sizes": {
+  "Nature Communications": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3558,
+   "curve_pt": 0.7573,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  },
+  "Communications Physics": {
+   "letter_pt": 7.8,
+   "diameter_pt": 11.603,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8766,
+   "axis_pt": 0.3977,
+   "curve_pt": 0.8006,
+   "tick_pt": 7.624,
+   "heading_pt": 8.1077
+  },
+  "PRL": {
+   "letter_pt": 7.2226,
+   "diameter_pt": 10.7441,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8435,
+   "axis_pt": 0.3635,
+   "curve_pt": 0.7772,
+   "tick_pt": 7.3444,
+   "heading_pt": 8.1077
+  },
+  "PRE": {
+   "letter_pt": 7.171,
+   "diameter_pt": 10.6674,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3644,
+   "curve_pt": 0.7276,
+   "tick_pt": 7.2908,
+   "heading_pt": 8.1077
+  },
+  "TKDE": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3558,
+   "curve_pt": 0.7573,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  },
+  "KDD": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3567,
+   "curve_pt": 0.7603,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  },
+  "TPAMI": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3558,
+   "curve_pt": 0.7573,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  },
+  "VLDB": {
+   "letter_pt": 6.8,
+   "diameter_pt": 10.5,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8339,
+   "axis_pt": 0.32,
+   "curve_pt": 0.6617,
+   "tick_pt": 6.6,
+   "heading_pt": 8.1077
+  },
+  "PNAS": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3558,
+   "curve_pt": 0.7573,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  },
+  "default": {
+   "letter_pt": 7.1708,
+   "diameter_pt": 10.6671,
+   "plain_pt": 7.0514,
+   "spacing": 2.4015,
+   "edge_pt": 0.8405,
+   "axis_pt": 0.3558,
+   "curve_pt": 0.7573,
+   "tick_pt": 7.2906,
+   "heading_pt": 8.1077
+  }
+ },
+ "sample": "corpus,algorithm,work,success\nred,Base,10,0.47\nred,Base,20,0.61\nred,Base,30,0.71\nred,Base,50,0.8\nred,Local,10,0.32\nred,Local,20,0.67\nred,Local,40,0.75\nred,Local,50,0.83\nblue,Base,20,0.6\nblue,Base,40,0.72\nblue,Base,80,0.83\nblue,Local,10,0.5\nblue,Local,40,0.7\nblue,Local,60,0.78\n",
+ "frameworkStyle": {
+  "first": "A",
+  "width_mm": 174,
+  "font": "Arial",
+  "colours": [
+   "#000000",
+   "#D00000"
+  ],
+  "marker": "o",
+  "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。",
+  "number_font": "Times New Roman",
+  "venue": "KDD",
+  "calibration": {
+   "sha256": "a58059d31d128709d5c7c18283387508f10eeff6100093a0379d04680bc104ef",
+   "inputs": {
+    "node_pt": {
+     "group": "pooled",
+     "n": 16,
+     "figures": 19,
+     "q1": 5.97736,
+     "median": 7.05139,
+     "q3": 11.21335
+    },
+    "inner_pt": {
+     "group": "pooled",
+     "n": 4,
+     "figures": 5,
+     "q1": 6.086,
+     "median": 7.3478,
+     "q3": 8.89096
+    },
+    "node_font": {
+     "group": "pooled",
+     "n": 4,
+     "figures": 5,
+     "q1": 1.44986,
+     "median": 1.48757,
+     "q3": 1.53978
+    },
+    "edge_pt": {
+     "group": "pooled",
+     "n": 16,
+     "figures": 19,
+     "q1": 0.55876,
+     "median": 0.70661,
+     "q3": 1.11381
+    },
+    "edge_L": {
+     "group": "pooled",
+     "n": 16,
+     "figures": 19,
+     "q1": 0.0,
+     "median": 19.51943,
+     "q3": 49.937
+    },
+    "edge_node": {
+     "group": "pooled",
+     "n": 16,
+     "figures": 19,
+     "q1": 0.08239,
+     "median": 0.11646,
+     "q3": 0.13471
+    },
+    "gap_node": {
+     "group": "pooled",
+     "n": 16,
+     "figures": 19,
+     "q1": 1.016,
+     "median": 1.40149,
+     "q3": 2.49156
+    },
+    "axis_pt": {
+     "group": "pooled",
+     "n": 36,
+     "figures": 61,
+     "q1": 0.21801,
+     "median": 0.33404,
+     "q3": 0.55822
+    },
+    "tick_pt": {
+     "group": "pooled",
+     "n": 36,
+     "figures": 61,
+     "q1": 5.60677,
+     "median": 6.99378,
+     "q3": 8.25221
+    },
+    "tick_word": {
+     "group": "pooled",
+     "n": 30,
+     "figures": 51,
+     "q1": 0.91307,
+     "median": 1.0,
+     "q3": 1.09291
+    },
+    "line_pt": {
+     "group": "KDD",
+     "n": 5,
+     "figures": 8,
+     "q1": 0.43587,
+     "median": 0.7857,
+     "q3": 0.81752
+    },
+    "line_axis": {
+     "group": "pooled",
+     "n": 30,
+     "figures": 43,
+     "q1": 1.40013,
+     "median": 2.06252,
+     "q3": 3.99066
+    },
+    "method_pt": {
+     "group": "pooled",
+     "n": 8,
+     "figures": 8,
+     "q1": 5.98041,
+     "median": 6.8709,
+     "q3": 7.85783
+    }
+   },
+   "values": {
+    "letter_pt": 7.1708,
+    "diameter_pt": 10.6671,
+    "plain_pt": 7.0514,
+    "spacing": 2.4015,
+    "edge_pt": 0.8405,
+    "axis_pt": 0.3567,
+    "curve_pt": 0.7603,
+    "tick_pt": 7.2906,
+    "heading_pt": 8.1077
+   },
+   "bounds": {
+    "letter_pt": [
+     6.8,
+     7.8
+    ],
+    "diameter_pt": [
+     10.5,
+     13.8
+    ],
+    "plain_pt": [
+     5,
+     8
+    ],
+    "spacing": [
+     2.2,
+     3.7
+    ],
+    "edge_pt": [
+     0.5,
+     1.03
+    ],
+    "axis_pt": [
+     0.32,
+     0.75
+    ],
+    "curve_pt": [
+     0.64,
+     1.26
+    ],
+    "tick_pt": [
+     6.6,
+     8
+    ],
+    "heading_pt": [
+     7.9,
+     8.8
+    ]
+   }
+  },
+  "preference": {
+   "votes": {},
+   "recommended": null
+  },
+  "selected": "A",
+  "source": "composition",
+  "framework_ink": {
+   "topology": "#000000",
+   "accent": "#D00000"
+  },
+  "strict_fonts": false
+ }
 };

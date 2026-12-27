@@ -68,7 +68,7 @@ const studio=(()=>{
  }
  function venue(k){
   const x=studioRules.venues[k];if(!x)return '';
-  return '<h3>构图建议</h3><p class="small">'+esc(x.notes)+'</p><div class="studyProfile">'+x.colours.map(z=>'<i style="background:'+z+'"></i>').join('')+'<span>'+x.width_mm+' mm · '+esc(x.font)+' · 首选 '+x.first+' 版</span></div><p class="hint">试排起点，可根据投稿要求调整。</p>'
+  return '<h3>构图建议</h3><p class="small">'+esc(x.notes)+'</p><div class="studyProfile">'+x.colours.map(z=>'<i style="background:'+z+'"></i>').join('')+'<span>'+x.width_mm+' mm · '+esc(x.font)+' / '+esc(x.number_font)+' · 首选 '+x.first+' 版</span></div><p class="hint">试排起点，可根据投稿要求调整。</p>'
  }
  function historyDialog(){
    const choices=each().slice().reverse();
@@ -161,6 +161,8 @@ const studio=(()=>{
   const cmp=sheet.at===''?null:Number(sheet.at);
   sheet.by=by;
   const from=studioRules.venues[chosenVenue]||studioRules.default;
+  const sizes=studioRules.sizes[chosenVenue]||studioRules.sizes.default;
+  const scale=13/7.6,curve=(sizes.curve_pt*scale).toFixed(3),rule=(sizes.axis_pt*scale).toFixed(3);
   const colors=[...(['methods','groups','theory'].includes(scheme)?palettes[scheme].hex:from.colours),'#704183','#947007','#087866'];
   const fmt=x=>String(Number(x.toPrecision(8)));
   function ticks(a,b,n,focus){
@@ -182,7 +184,7 @@ const studio=(()=>{
     const nx=split?Math.min(3,by.size):1,ny=split?Math.ceil(by.size/3):1;
     const w=nx===1?688:nx*307,h=ny*272+58;
     let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" font-family="Arial,sans-serif" font-size="13" fill="#213043"><rect width="100%" height="100%" fill="white"/>';
-    const txt=(x,y,str,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+short(str)+'</text>';
+    const txt=(x,y,str,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"'+(Number.isFinite(Number(str))?' font-family="Times New Roman, Liberation Serif, serif" font-size="'+(sizes.tick_pt*scale).toFixed(2)+'"':'')+'>'+short(str)+'</text>';
     let j=0;
     for(const [tag,values] of by){
        const dx=split?(j%nx)*307:0,dy=split?Math.floor(j/nx)*272:0;
@@ -190,21 +192,21 @@ const studio=(()=>{
        const xp=v=>l+(r-l)*(v-xmin)/(xmax-xmin),yp=v=>b-8-(b-t-16)*(v-ymin)/(ymax-ymin);
        const color=colors[j%colors.length];
        if(split||!j){
-         s+='<path fill="none" stroke="#33465a" d="M'+l+' '+t+'V'+b+'H'+r+'"/>';
+         s+='<path fill="none" stroke="#000000" stroke-width="'+rule+'" d="M'+l+' '+t+'V'+b+'H'+r+'"/>';
          for(const vx of ticks(xmin,xmax,split?4:7,cmp)){
-           s+='<path stroke="#33465a" d="M'+xp(vx)+' '+b+'v4"/>'+txt(xp(vx),b+18,fmt(vx))
+           s+='<path stroke="#000000" stroke-width="'+rule+'" d="M'+xp(vx)+' '+b+'v4"/>'+txt(xp(vx),b+18,fmt(vx))
          }
          for(const vy of ticks(ymin,ymax,5,null)){
-           s+='<path stroke="#33465a" d="M'+l+' '+yp(vy)+'h-4"/>'+txt(l-8,yp(vy)+4,fmt(vy),'end')
+           s+='<path stroke="#000000" stroke-width="'+rule+'" d="M'+l+' '+yp(vy)+'h-4"/>'+txt(l-8,yp(vy)+4,fmt(vy),'end')
          }
          s+=txt((l+r)/2,b+40,head[x])+txt(l,t-10,head[y],'start');
          if(cmp!==null&&cmp>=xmin&&cmp<=xmax)s+='<path stroke="#465464" stroke-dasharray="2 3" d="M'+xp(cmp)+' '+t+'V'+b+'"/>'
        }
        const tx=split?(l+r)/2-47:66+(j%3)*210,ty=split?dy+25:17+Math.floor(j/3)*19;
-       s+='<g transform="translate('+tx+' '+ty+')" stroke="'+color+'">'+(k==='C'?'':'<path stroke-width="1.8" d="M0 0h22"/>')+'<g transform="translate(11 0)" stroke-width="1.55" fill="'+(k==='C'?color:'white')+'">'+shapes[j]+'</g></g>'+txt(tx+30,ty+4,tag,'start');
+       s+='<g transform="translate('+tx+' '+ty+')" stroke="'+color+'">'+(k==='C'?'':'<path stroke-width="'+curve+'" d="M0 0h22"/>')+'<g transform="translate(11 0)" stroke-width="1.55" fill="'+(k==='C'?color:'white')+'">'+shapes[j]+'</g></g>'+txt(tx+30,ty+4,tag,'start');
        // Do not draw through the requested position for an unobserved group.
        const parts=cmp!==null&&!values.some(([x])=>x===cmp)?[values.filter(([x])=>x<cmp),values.filter(([x])=>x>cmp)]:[values];
-       if(k!=='C')for(const seg of parts)if(seg.length>1)s+='<polyline points="'+seg.map(([x,y])=>xp(x)+','+yp(y)).join(' ')+'" fill="none" stroke-width="1.8" stroke="'+color+'" '+(k==='B'&&!split?'stroke-dasharray="3 4"':'')+'/>';
+       if(k!=='C')for(const seg of parts)if(seg.length>1)s+='<polyline points="'+seg.map(([x,y])=>xp(x)+','+yp(y)).join(' ')+'" fill="none" stroke-width="'+curve+'" stroke="'+color+'" '+(k==='B'&&!split?'stroke-dasharray="3 4"':'')+'/>';
        for(const [x,y] of values){
          s+='<g transform="translate('+xp(x)+' '+yp(y)+')" fill="'+(k==='C'?color:'white')+'" stroke="'+color+'" stroke-width="1.55"><title>'+esc(tag+' ('+x+', '+y+')')+'</title>'+shapes[j]+'</g>'
        }
@@ -238,7 +240,7 @@ const studio=(()=>{
       const get=async url=>{const res=await fetch(url);if(!res.ok)throw Error();return res.text()};
       const [src,spec]=await Promise.all([get(libraryPath+'scripts/framework.py?v='+release),get('examples/framework/'+ex+'/framework.json?v='+release)]);
       const code=src+'\n\n# Edit spec and rerun. These are illustrative inputs.\n'+
-       'if __name__=="__main__":\n    spec=json.loads('+JSON.stringify(spec)+')\n    style='+JSON.stringify(studioRules.venues.KDD)+'\n    layout="'+v+'"\n'+
+       'if __name__=="__main__":\n    spec=json.loads('+JSON.stringify(spec)+')\n    style=json.loads('+JSON.stringify(JSON.stringify(studioRules.frameworkStyle))+')\n    layout="'+v+'"\n'+
        '    mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42,"svg.hashsalt":"figure-atlas-1.3","text.usetex":False,"figure.facecolor":"white","savefig.facecolor":"white"})\n    fig=draw(spec,style,layout,validate(spec))\n    for suffix in ("pdf","svg","png"):\n        fig.savefig(Path(__file__).with_suffix("."+suffix),dpi=300,metadata={"svg":{"Date":None},"pdf":{"CreationDate":None},"png":{}}[suffix])\n';
       out(ex+'-'+v+'.py',code,'text/x-python;charset=utf-8')
     }catch{notify('未能读取源码，请稍后再试。')}
@@ -262,7 +264,7 @@ const studio=(()=>{
     '<button id="studyHistory">选择记录 · '+each().length+'</button></div>'+
     form+(csv&&ready?inspect():'')+
     (ready?'<div class="studyGrid"><div class="studyFrame">'+
-    '<div class="studyTitle"><h2>'+(csv&&sheet.demo?'同样的预算下，哪种方法成功率更高？':d.title)+'</h2><button id="openBig">放大查看 ↗</button></div>'+
+    '<div class="studyTitle"><h2>'+(csv&&sheet.demo?'同样的预算下，哪种方法成功率更高？':d.title)+'</h2>'+(key==='links'?'<a href="calibration.html" style="color:var(--blue)">对照字体与线宽</a>':'')+'<button id="openBig">放大查看 ↗</button></div>'+
     '<button class="studyArt" id="largePic" aria-label="放大 '+view+' 版">'+pic(view,d.label+' · '+view+' 版')+'</button>'+
     '<div class="studyCaption"><span>'+esc(csv&&sheet.demo?'合成数据 · 切换 red 和 blue，核对预算为 20 时能否比较':d.caption)+'</span><div>'+
     (csv?'<button id="svgExport">下载 SVG</button>':'<a href="'+url(view)+'" download="'+key+'-'+view+'.svg">下载 SVG</a><a href="examples/framework/'+key+'/'+view+'.pdf?v='+release+'" download="'+key+'-'+view+'.pdf">PDF</a><button id="pythonExport">Python 源码</button>')+'</div></div></div>'+
@@ -275,7 +277,7 @@ const studio=(()=>{
     '<section class="studyNotes"><h3>'+(csv?'怎样比较':'为什么这样排')+'</h3><p>'+esc(d.text)+'</p>'+(reading?'<p>'+esc(reading)+'</p>':'')+
     (csv?'<p>支持带列名的 UTF-8 CSV，单次最多 5,000 行。切换分面查看不同数据集。各组显示各自的实测点。折线仅辅助辨认同组的点，缺失的观测不补零。预览只用于选择画法。提示词会包含所选列名、基线名、目标横坐标和布局，原始表格由你另行提供。</p>':
     '<p>三版图均由同一份合成输入通过 Python 生成。下方是画面安排的参考，期刊与配色偏好会写入给 Codex 的提示词。</p><div class="studyRefs">'+d.refs.map(i=>'<a href="#'+i+'">'+esc(i+' · '+byid.get(i)?.title)+'</a>').join('')+
-    '<a href="examples/framework/'+key+'/framework.json" download="'+key+'.json">编辑框架输入</a><a href="examples/framework/'+key+'/plan.md" download>构图说明</a></div>')+'</section>';
+    '<a href="calibration.html">查看实测和对照</a><a href="examples/framework/'+key+'/framework.json" download="'+key+'.json">编辑框架输入</a><a href="examples/framework/'+key+'/plan.md" download>构图说明</a></div>')+'</section>';
   $$('[data-study]').forEach(b=>b.onclick=()=>{key=b.dataset.study;history.replaceState(null,'',location.pathname+location.search+'#studio-'+key);render()});
   $('#studyHistory').onclick=historyDialog;
   if(csv){

@@ -240,6 +240,13 @@ async function resources(r){
  }
  return bundles.get(r.id)
 }
+async function currentRecipe(r) {
+ const response=await fetch(libraryPath+'scripts/'+r.module+'.py?v='+release);
+ if(!response.ok)throw Error('missing recipe');
+ const body=await response.text();
+ const source=studioRules.templateTail.replace('__TEMPLATE__',JSON.stringify(r.id)).replace('__FIELDS__',JSON.stringify(r.fields));
+ return '# '+r.id+' · '+r.title+'\n# '+r.desc.replace(/[\r\n]/g,' ')+'\n'+body+'\n'+source;
+}
 function publicSample(r,v){
  const node=$('.art'),box=$('#sampleFiles'),hint=$('#run');
  hint.textContent='加载示例…';
@@ -247,13 +254,18 @@ function publicSample(r,v){
   if(!node.isConnected)return;
   function showCase(){
    node.innerHTML='<img src="data:image/webp;base64,'+pack[v.value]+'" alt="'+esc(r.title)+'">';
-   hint.textContent='python '+r.id+'.py '+r.id+'_'+v.value+'.csv plot';
+   hint.textContent='python '+r.id+'.py '+r.id+'_'+v.value+'.csv plot  ·  原示例保留原排版，下载代码采用新版字体和轴宽。';
   }
   showCase();
   v.onchange=()=>{set(r.id,{variant:Number(v.value)});showCase()};
-  box.innerHTML='<button class="neutral" data-ext="py">Python 源码</button><button class="neutral" data-ext="csv">当前 CSV</button><button class="neutral" data-ext="svg">首组 SVG</button><button class="neutral" data-ext="pdf">首组 PDF</button>';
-  box.onclick=e=>{
+  box.innerHTML='<button class="neutral" data-ext="py">Python 源码</button><button class="neutral" data-ext="csv">当前 CSV</button><button class="neutral" data-ext="svg">原示例 SVG</button><button class="neutral" data-ext="pdf">原示例 PDF</button>';
+  box.onclick=async e=>{
    const ext=e.target.dataset.ext;if(!ext)return;
+   if(ext==='py'){
+    try{out(r.id+'.py',await currentRecipe(r),'text/x-python;charset=utf-8')}
+    catch{notify('无法读取当前 Python 模板，请检查网络后重试。')}
+    return
+   }
    if(ext==='csv'){const stem=r.id+'_'+v.value;out(stem+'.csv',table[stem],'text/csv');return}
    out(r.id+'.'+ext,Uint8Array.from(atob(pack[ext]),c=>c.charCodeAt(0)),{py:'text/plain',pdf:'application/pdf',svg:'image/svg+xml'}[ext])
   }
@@ -386,7 +398,7 @@ function infoPanel(r){
  if(r.file){
  if(isPublic)return '<p class="small">'+esc(r.desc)+'</p><h3>切换合成数据</h3><select id="sample" aria-label="示例场景">'+r.scenarios.map((s,i)=>'<option value="'+(i+1)+'">'+(i+1)+'　'+esc(s)+'</option>').join('')+'</select><div class="actions" id="sampleFiles"></div><pre id="run"></pre><p class="hint">将 Python 与 CSV 放在同一目录。SVG 与 PDF 对应首组数据。</p>';
  const pre='examples/'+r.id;
- return '<p class="small">'+esc(r.desc)+'</p><h3>切换合成数据</h3><select id="sample" aria-label="示例场景">'+r.scenarios.map((s,i)=>'<option value="'+(i+1)+'">'+(i+1)+'　'+esc(s)+'</option>').join('')+'</select><div class="actions">'+dl('code/'+r.file,'Python 源码')+'<a class="neutral" id="csvSample" download>当前 CSV</a></div><pre id="run"></pre><p class="hint">在同一文件夹放入脚本和 CSV 即可运行。依赖 NumPy、Matplotlib、SciPy 和 NetworkX。矢量文件为首组示例。</p><div class="actions">'+dl(pre+'.svg','首组 SVG')+dl(pre+'.pdf','首组 PDF')+'</div>'
+ return '<p class="small">'+esc(r.desc)+'</p><h3>切换合成数据</h3><select id="sample" aria-label="示例场景">'+r.scenarios.map((s,i)=>'<option value="'+(i+1)+'">'+(i+1)+'　'+esc(s)+'</option>').join('')+'</select><div class="actions">'+dl('code/'+r.file,'Python 源码')+'<a class="neutral" id="csvSample" download>当前 CSV</a></div><pre id="run"></pre><p class="hint">在同一文件夹放入脚本和 CSV 即可运行。依赖 NumPy、Matplotlib、SciPy 和 NetworkX。矢量文件为首组示例。</p><div class="actions">'+dl(pre+'.svg','原示例 SVG')+dl(pre+'.pdf','原示例 PDF')+'</div>'
  }
  return '<div class="paper">'+esc(r.paper)+'</div><p class="small">'+esc(r.authors)+' · '+r.year+'</p><div class="links">'+external(r.source,r.page?'查看 PDF':'查看图源')+(r.asset_page&&r.page?external(r.asset_page,'作者稿图注'):'')+external(r.url,'正式论文')+'</div><p class="hint" style="margin-top:12px">'+esc(r.version)+' · Fig. '+esc(r.fig)+(r.page?' · PDF 第 '+r.page+' 页':'')+' · '+r.curation+'<br>'+esc(r.sourceID)+'<br>DOI　'+esc(r.doi)+'</p><div class="actions"><button class="neutral" id="copy">复制图源</button><button class="neutral" id="bib">BibTeX</button></div><p class="small">'+external(r.license_url,esc(r.license))+'</p><p class="hint">'+esc(r.usage)+'</p><p class="hint" style="margin-top:10px">'+external(r.metadata,'Crossref 被引 '+r.cites.toLocaleString()+' 次')+'<br>记录索引日期 '+r.indexed+'</p>'
 }
@@ -484,10 +496,11 @@ const projectHome='https://github.com/Hhw03/NetworkFigureAtlas';
 function makePrompt(rows) {
  const selected=rows||voted('like');
  const lines=[
- '请使用 $network-figure-atlas（Network Figure Atlas v1.3.1）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
+ '请使用 $network-figure-atlas（Network Figure Atlas v1.4.0）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
  subject.trim()?'本次主题为「'+subject.trim()+'」。':'根据我这次的说明和数据判断最适合展示的科学问题。',
  (tab==='studio'&&studio.demo)?'按下方说明使用合成表格。':dataName.trim()?'请读取「'+dataName.trim()+'」。':'直接读取随附文件或当前项目中与任务对应的数据。请自行理解表头并适配字段，保留单位、样本量和不确定性。缺少真实数据时告诉我最少需要补什么。'
  ];
+ lines.push('英文标签和节点字母用 Arial，数字、分数及刻度用 Times New Roman，公式变量用斜体。保留可编辑文字，核对 PDF 实际嵌入字体。缺字体时说明替代。读取 references/calibration.json，按图元分别选择有样本支持的线宽、明度、字号比例、节点直径和最近邻净距。小型示意网络用不透明纯黑结构边，按参考明度调整粗细。保留数据坐标和权重，报告所用论文数和实际参数。');
  if(typeof studio!=='undefined')lines.push(...studio.prompt());
  if(chosenVenue){
   const d=profiles[chosenVenue];

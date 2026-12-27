@@ -138,7 +138,7 @@ def retrieve(r,folder):
         raise ValueError("unexpected reference host")
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.3"}),timeout=20) as response:
+            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.4"}),timeout=20) as response:
                 data=response.read(35_000_001)
             break
         except (URLError, TimeoutError) as exc:
@@ -296,9 +296,14 @@ def dataset(group):
 def sample(t,case):
     return dataset(t["group"])[t["id"]+"_"+str(case)]
 
-def recipe(t, family="default"):
+def recipe(t, family="default", values=None):
     base=(ROOT/"scripts"/(t["module"]+".py")).read_text(encoding="utf-8")
-    base+="\n"+(ROOT/"scripts"/"paper.py").read_text(encoding="utf-8")+"\nFAMILY="+repr(family)+"\n"
+    # Embed the shared resolver, so the downloaded file has no project imports.
+    body=(ROOT/"scripts"/"paper.py").read_text(encoding="utf-8")
+    source=(ROOT/"scripts"/"framework.py").read_text(encoding="utf-8")
+    resolver=source[source.index("def resolve_fonts("):source.index("def typeset(")]
+    base+="\nfrom matplotlib import font_manager as fm\n"+resolver+body.replace("    from framework import resolve_fonts\n","")
+    base+="\nFAMILY="+repr(family)+"\nVALUES="+repr(values)+"\n"
     main='''
 if __name__ == "__main__":
     import csv, sys
@@ -311,7 +316,7 @@ if __name__ == "__main__":
         rows=list(csv.DictReader(fh))
     if not rows or not set(EXPECTED).issubset(rows[0]):
         raise SystemExit("Required CSV columns: "+", ".join(EXPECTED))
-    fig=finish(draw(TEMPLATE,rows,FAMILY),FAMILY)
+    fig=finish(draw(TEMPLATE,rows,FAMILY),FAMILY,VALUES)
     mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42})
     for ext in ("png","pdf","svg"):
         fig.savefig(str(out)+"."+ext,dpi=240,bbox_inches="tight",pad_inches=.1)
@@ -340,7 +345,9 @@ def render(args):
         mod=importlib.import_module(t["module"])
         name=venue.resolve(getattr(args,"venue",None))
         family=venue.family(name)
-        fig=paper.finish(mod.draw(code,rows,family),family)
+        from calibrate import select
+        profile=select(name)
+        fig=paper.finish(mod.draw(code,rows,family),family,profile['values'])
         if code=="T06" and args.csv:
             depth=getattr(args,"recall_k",None)
             if depth is not None and depth<1:raise SystemExit("--recall-k must be positive")
@@ -364,12 +371,12 @@ def render(args):
         proof.proof(path("pdf"),target_mm,target/"review",suggestions,quiet=True)
         plt.close(fig)
     path("csv").write_bytes(original)
-    source=recipe(t,family)
+    source=recipe(t,family,profile["values"])
     if code=="T06" and args.csv:
         source=source.replace('Recall@10',metric)
     path("py").write_text(source,encoding="utf-8")
     origin="user_csv" if args.csv else "synthetic_demo"
-    dump(path("json"),dict(template=code,title=t["title"],source=origin,venue=name,design_family=family,
+    dump(path("json"),dict(template=code,title=t["title"],source=origin,venue=name,design_family=family,calibration=profile,
         scenario=None if args.csv else t["scenarios"][args.case-1],input_rows=len(rows),fields=t["fields"],
         input_sha256=hashlib.sha256(path("csv").read_bytes()).hexdigest(),assumptions=t["desc"].replace("Recall@10",metric) if code=="T06" and args.csv else t["desc"]))
     print(code,origin,t["title"],target)
@@ -396,6 +403,13 @@ def doctor(args):
     with (REF/'colours.tsv').open(encoding='utf-8') as fh:
         assert {r["id"] for r in csv.DictReader(fh,delimiter='\t')}=={r["id"] for r in data}
     assert all(any(r['id']==code for r in data) for p in venue.PALETTES.values() for code in p["refs"])
+    from calibrate import select
+    assert len(select(None)['inputs'])>=12
+    with (REF/'sample.tsv').open(encoding='utf8') as f:
+        ids=[r['id'] for r in csv.DictReader(f,delimiter='\t')]
+    with (REF/'measurements.tsv').open(encoding='utf8') as f:
+        assert ids==[r['id'] for r in csv.DictReader(f,delimiter='\t')]
+    assert len(set(ids))==len(ids) and set(ids)<={r['id'] for r in data}
     print(len(indexed),"source labels,",len(venue.GUIDES),"curated notes")
     print("OK:",len(data),"figures,",catalog["papers"],"papers,",len(visible),"web previews, 100 templates, 500 cases")
     for package in ["numpy","matplotlib","networkx","scipy","PIL","fitz"]:

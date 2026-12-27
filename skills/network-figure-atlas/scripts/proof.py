@@ -22,6 +22,14 @@ def geometry(networks):
             for w,p in nodes.items():
                 if w not in (u,v) and gap(p,nodes[u],nodes[v])<1.05*rad:
                     issues.append(f'panel {i+1}: edge {u}–{v} crosses node {w}')
+        for label,path in net.get('held',[]):
+            if len(path)==3:
+                a,b,c=path
+                path=[tuple((1-t)**2*x+2*(1-t)*t*y+t**2*z for x,y,z in zip(a,b,c))
+                      for t in (k/48 for k in range(49))]
+            for w,point in nodes.items():
+                if w not in label and min(gap(point,a,b) for a,b in zip(path,path[1:]))<rad+.23:
+                    issues.append(f'panel {i+1}: held-out link {label} crosses node {w}')
     return issues
 
 
@@ -61,6 +69,18 @@ def artists(fig):
             if cross is not None and cross.width*cross.height>.15*min(b.width*b.height,other.width*other.height):
                 issues.append('check text overlap: '+name+' / '+label)
         boxes.append((label,b))
+    # Check ink extents rather than line height or the empty ascent above capitals.
+    from matplotlib.textpath import TextPath
+    nodes=getattr(fig,'_nfa_nodes',[])
+    for i,(pos,rad,lw,art) in enumerate(nodes):
+        prop=art.get_fontproperties()
+        glyph=TextPath((0,0),art.get_text(),size=art.get_fontsize(),prop=prop)
+        dx,dy=art.get_position()
+        origin=((dx-pos[0])*72/25.4,(dy-pos[1])*72/25.4)
+        far=max(math.hypot(x+origin[0],y+origin[1]) for x,y in glyph.vertices)
+        if far>rad*72/25.4-lw/2-.16:issues.append('node label near rim: '+art.get_text())
+        for q,r,b,other in nodes[i+1:]:
+            if math.dist(pos,q)<rad+r+(lw+b)*25.4/144:issues.append('node rims overlap: '+art.get_text()+' / '+other.get_text())
     if hasattr(fig,'_nfa_arrows'):
         from matplotlib.path import Path as MPath
         for pts in fig._nfa_arrows:
@@ -158,7 +178,9 @@ def proof(pdf,width_mm,out,artist_warnings=None,quiet=False,svg=None):
         if any(f[2]=='Type3' for f in fonts):flags.append('Type 3 fonts found. Check editability.')
         if page.get_images():flags.append('Raster objects present. Verify effective resolution and intended use.')
         flags=list(dict.fromkeys(flags))
-        meta=dict(width_mm=width_mm,original_mm=round(page.rect.width*25.4/72,2),
+        meta=dict(fonts=sorted({f[3].split('+')[-1] for f in fonts}),
+                  embedded=bool(fonts) and all(f[1]!='n/a' for f in fonts),
+                  width_mm=width_mm,original_mm=round(page.rect.width*25.4/72,2),
                   smallest_text_pt=min(sizes,default=None),raster_objects=len(page.get_images()),
                   checks='PDF + source geometry' if artist_warnings is not None else 'PDF only',
                   status='inspect' if flags else 'no_automatic_flags',warnings=flags[:60],flag_count=len(flags),

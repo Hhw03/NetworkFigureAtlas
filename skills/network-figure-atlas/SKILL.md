@@ -3,11 +3,17 @@ name: network-figure-atlas
 description: "复杂网络科研绘图、科研问题与子图规划、模型架构图、框架图、同一数据三版试画、偏好学习、自动审图、参考图检索与期刊配色。用于检索、比较或根据数据绘制论文图，尤其是网络导航、近邻检索、网络结构与动力学、中心性、链路预测、时序演化、网络反演、临界标度、统计对照及算法基准。用户提及 NetworkFigureAtlas、Figure Atlas、绘图偏好、图源核验、复现绘图或图注引用时使用。Find and inspect scientific network figures, then produce original Python plots, SVG, PDF and citations from user data."
 ---
 
-# Network Figure Atlas · 1.3.1
+# Network Figure Atlas · 1.4.0
 
 从用户要检验的结论出发，先读数据，再找并查看候选图，再选择视觉编码。默认跟随用户语言。若只要求方案或选图，按要求停在该阶段。已有数据和直接作图授权时，自主完成选图、绘图、校验。
 
 先读 [读图和用色](references/figure-design.md)。选图入口为 [Network Figure Atlas](https://hhw03.github.io/NetworkFigureAtlas/)。用户给出论文名或收藏记录时只使用该项目的选择。读取提示词内的来源、图号、喜欢的局部和配色，核对 DOI 与具体版本。没有偏好时直接作图，不要求用户操作网站。
+
+## 把测量用于实际绘图
+
+先看[实测结果和使用范围](references/calibration.md)。compose 默认按对象选择实测参数，plan.json 记录输入、样本数、上下限和采用值。别把小型示意图、稠密网络和定量曲线混在一起。超出内置版式时，调用 scripts/calibrate.py 的 select(venue) 读取适用尺度，再对照图内实际间隙修改。数据坐标与边权不随样式改变。
+
+英文标签、节点字母用 Arial，数字与分数用 Times New Roman，数学变量用斜体。中文另选支持中文的字体。用 proof.json 核对 PDF 的实际嵌入名称，发现替代或缺字就说明。要求严格复现时用 --strict-fonts。自定义稿和混合文本逐段核对。按[测量提示词](references/calibration-prompt.md)扩充样本时保留排除记录。只有用户要求校准、复测或比较时才运行全量测量，日常绘图直接用已有参数。
 
 ## 先决定这张图要回答什么
 

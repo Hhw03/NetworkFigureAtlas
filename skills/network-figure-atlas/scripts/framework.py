@@ -109,6 +109,48 @@ def validate(spec):
     return {}
 
 
+def resolve_fonts(strict=False):
+    """Only report fonts identified by their internal family, including on a fresh install."""
+    import warnings
+    selected={}
+    for role,choices in [('label',('Arial','Liberation Sans','DejaVu Sans')),
+                         ('number',('Times New Roman','Liberation Serif','DejaVu Serif'))]:
+        for name in choices:
+            try:
+                path=fm.findfont(fm.FontProperties(family=name),fallback_to_default=False)
+                if fm.FontProperties(fname=path).get_name().casefold()==name.casefold():break
+            except ValueError:pass
+        else:raise ValueError('Missing font: '+choices[0])
+        if name!=choices[0]:
+            msg=f'{choices[0]} unavailable. Selected {name} for {role}.'
+            if strict:raise ValueError(msg)
+            warnings.warn(msg,stacklevel=2)
+        selected[role]=name
+    return selected
+
+
+def typeset(style):
+    fonts=resolve_fonts(style.get('strict_fonts',False))
+    style.update(font=fonts['label'],number_font=fonts['number'])
+    return fonts
+
+
+def runs(txt,font,number):
+    """Separate editable runs, including numeric fractions and the model's mathematical variables."""
+    math_line=txt.startswith(('S(', 's(')) or txt in ('X','u','v','[H₁ | H₂]')
+    out=[]
+    for token in re.findall(r'[₀-₉]|[0-9]+(?:[./,][0-9]+)*|[^0-9₀-₉]+',txt):
+        if token[0] in '₀₁₂₃₄₅₆₇₈₉':
+            out.append((str(ord(token[0])-ord('₀')),number,'normal',.78,-.18))
+        elif token[0].isdigit():
+            out.append((token,number,'normal',1,0))
+        elif math_line:
+            for part in re.findall('[A-Za-z]+|[^A-Za-z]+',token):
+                out.append((part,number,'italic' if part[0].isalpha() else 'normal',1,0))
+        else:out.append((token,common_font(token,font), 'normal',1,0))
+    return out
+
+
 def common_font(text,font):
     if re.search(r'[\u3400-\u9fff]',text):
         options=('Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei','PingFang SC','SimHei')
@@ -132,7 +174,10 @@ class Drawing:
         self.c=INK
         self.r=accent(spec,style)
         self.tag_count=0
-        self.font=common_font(json.dumps([spec['stages'],spec.get('rank_title'),spec.get('operations')],ensure_ascii=False),style['font'])
+        fonts=typeset(style)
+        self.font,self.number=fonts['label'],fonts['number']
+        self.v=style.get('calibration',{}).get('values',{})
+        self.fig._nfa_nodes=[]
         self.x=self.y=0;self.s=1
         self.fig._nfa_geometry=[]
         self.fig._nfa_fixed=True
@@ -141,20 +186,43 @@ class Drawing:
         self.x,self.y,self.s=x,y,s
     def p(self,x,y):return self.x+x*self.s,self.y+y*self.s
     def text(self,x,y,txt,size=7.5,c=INK,ha='center',bold=False,**kw):
-        return self.a.text(*self.p(x,y),txt,va='center',ha=ha,fontsize=size,fontfamily=self.font,
-                    fontweight='bold' if bold else 'normal',color=c,zorder=9,parse_math=False,**kw)
+        from matplotlib.textpath import TextToPath
+        if not txt:return
+        if size in (8.5,8.3,8.15):size=self.v.get('heading_pt',size)
+        pieces=runs(txt,self.font,self.number)
+        weight='bold' if bold else 'normal'
+        px,py=self.p(x,y)
+        sizes=[]
+        converter=TextToPath()
+        for part,f,style,scale,_ in pieces:
+            fp=fm.FontProperties(family=f,style=style,weight=weight,size=size*scale)
+            sizes.append(converter.get_text_width_height_descent(part,fp,ismath=False)[0]*25.4/72)
+        px-=sum(sizes)*{'center':.5,'left':0,'right':1}[ha]
+        for (part,f,style,scale,off),width in zip(pieces,sizes):
+            last=self.a.text(px,py+(off-.345)*size*25.4/72,part,va='baseline',ha='left',
+                fontsize=size*scale,fontfamily=f,fontweight=weight,fontstyle=style,
+                color=c,zorder=9,parse_math=False,**kw)
+            px+=width
+        return last
     def tag(self,artist,role):
         self.tag_count+=1
         artist.set_gid(f'nfa-{role}-{self.tag_count}')
         return artist
     def line(self,pts,c=INK,l=.7,ls='-',z=1,role=None):
+        if role=='topology':l=self.v.get('edge_pt',l)
         line,=self.a.plot(*zip(*(self.p(*v) for v in pts)),c=c,lw=l,ls=ls,zorder=z,solid_capstyle='butt')
         if role:self.tag(line,role)
     def rect(self,x,y,w,h,fc='none',ec=INK,l=.7,z=2):
         self.a.add_patch(Rectangle(self.p(x,y),w*self.s,h*self.s,facecolor=fc,edgecolor=ec,lw=l,zorder=z))
     def node(self,x,y,txt='',fill=WHITE,stroke=INK,r=1.86,colour=INK):
-        self.a.add_patch(self.tag(Circle(self.p(x,y),r*self.s,ec=stroke,fc=fill,lw=.72,zorder=6),'node'))
-        if txt:self.text(x,y,txt,7.1,colour,bold=fill==INK)
+        lw=self.v.get('edge_pt',.72)
+        rad=r*self.s
+        if txt and self.v:rad=self.v['diameter_pt']*25.4/144
+        elif not txt and r==1.25 and self.v:rad=self.v['plain_pt']*25.4/144
+        self.a.add_patch(self.tag(Circle(self.p(x,y),rad,ec=stroke,fc=fill,lw=lw,zorder=6),'node'))
+        if txt:
+            art=self.text(x,y,txt,self.v.get('letter_pt',7.1),colour,bold=fill==INK)
+            self.fig._nfa_nodes.append((self.p(x,y),rad,lw,art))
     def arrow(self,p,q,c=INK,l=.88,ms=8):
         self.fig._nfa_arrows.append((self.p(*p),self.p(*q)))
         self.a.add_patch(FancyArrowPatch(self.p(*p),self.p(*q),arrowstyle='-|>',mutation_scale=ms,
@@ -164,11 +232,19 @@ class Drawing:
         self.a.add_patch(self.tag(PathPatch(path,fill=False,edgecolor=c,lw=l,ls=ls,zorder=4),'new'))
     def graph(self,z,out,mode):
         coords=z.get('positions',POS)
+        # Only a uniform scale of explicit illustration coordinates. No changes to data-space layouts.
+        if self.v:
+            from statistics import median
+            nn=[min(math.dist(p,q) for u,q in coords.items() if u!=v) for v,p in coords.items()]
+            goal=self.v['spacing']*self.v['diameter_pt']*25.4/72
+            target=goal/max(median(nn),.01)
+            self.s=min(self.s*1.035,max(self.s*.85,self.s**.7*target**.3))
         edges=out.get('train',TRAIN.split())
         pair=out.get('pair','AB')
         for e in edges:
             self.line([coords[v] for v in e],c=INK,l=.68,role='topology')
         # The same coordinates identify the same authors in both panels.
+        held=[]
         if mode=='future':
             for e in out['test']:
                 p,q=(coords[v] for v in e)
@@ -177,15 +253,21 @@ class Drawing:
                 if e in ('AB','AG','DI','CI') and all(tuple(coords[j])==POS.get(j) for j in e):
                     b={'AB':(0,6.4),'AG':(-6,-13.7),'DI':(7.5,5.8),'CI':(4,12.5)}[e]
                     self.arc(p,b,q,col,ls,1.4 if e in out['hit'] else 1.15)
-                else:self.line([p,q],col,1.3,ls,4,'new')
+                    held.append((e,[self.p(*v) for v in (p,b,q)]))
+                else:
+                    self.line([p,q],col,1.3,ls,4,'new')
+                    held.append((e,[self.p(*v) for v in (p,q)]))
         for v,p in coords.items():
             active=v in pair
             self.node(*p,v,self.c if active else WHITE,INK,2.05,WHITE if active else INK)
-        self.fig._nfa_geometry.append(dict(nodes={k:self.p(*v) for k,v in coords.items()},edges=[tuple(e) for e in edges],radius=2.05*self.s))
+        self.fig._nfa_geometry.append(dict(held=held,nodes={k:self.p(*v) for k,v in coords.items()},edges=[tuple(e) for e in edges],radius=(self.v['diameter_pt']+self.v['edge_pt'])*25.4/144 if self.v else 2.05*self.s))
     def neighbors(self,out,score=True):
         pair=out['pair']
         u,v=pair
         spacing=7.1 if len(out['shared'])==4 else 9
+        if len(out['shared'])<4 and self.v:
+            pitch=self.v['spacing']*self.v['diameter_pt']*25.4/(72*self.s)
+            spacing=min(9.35,max(8.1,math.sqrt(9*pitch)))
         for (letter,degree),y in zip(out['shared'].items(),symmetric(len(out['shared']),spacing)):
             for x in (-13,13):self.line([(x,0),(0,y)],INK,.68,role='topology')
             self.node(0,y,letter,WHITE,self.c,2.07)
@@ -309,9 +391,10 @@ def plot_links(spec, style, out):
     b,t=10.6,46.8
     ax=d.fig.add_axes([l/w,b/h,(r-l)/w,(t-b)/h])
     ax.spines[['top','right']].set_visible(False)
-    ax.spines[['bottom','left']].set_linewidth(.65)
+    rule=d.v.get('axis_pt',.65)
+    ax.spines[['bottom','left']].set_linewidth(rule)
     ax.spines[['bottom','left']].set_color(INK)
-    ax.tick_params(width=.65,length=2.5,pad=2.2,labelsize=6.9,colors=INK)
+    ax.tick_params(width=rule,length=2.5,pad=2.2,labelsize=d.v.get('tick_pt',6.9),colors=INK)
     ax.set_xlim(.25,n+.7)
     peak=max(out['score'].values())
     step=next(s for s in (.05,.1,.2,.25,.5,1,2,5,10) if peak/s<=4.6)
@@ -322,7 +405,7 @@ def plot_links(spec, style, out):
     xt=[1]+list(range(dx,n+1,dx)) if n>=9 else [1,3,5]
     ax.set_xticks(xt)
     for lab in [*ax.get_xticklabels(),*ax.get_yticklabels()]:
-        lab.set_fontfamily(d.font)
+        lab.set_fontfamily(d.number)
     rank_label="Rank (ties by pair ID)" if out['cutoff']['last']>5 else "Rank"
     ax.set_xlabel(rank_label,labelpad=1.9,fontsize=7.6,fontfamily=d.font,color=INK)
     ax.set_ylabel("Score",labelpad=1.8,fontsize=7.6,fontfamily=d.font,color=INK)

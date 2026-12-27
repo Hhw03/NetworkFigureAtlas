@@ -2,7 +2,7 @@
 import csv, io, hashlib, json, math, re
 from pathlib import Path
 from collections import Counter, defaultdict
-import venue
+import venue, calibrate
 
 ROOT=Path(__file__).resolve().parent.parent
 POLICY=json.loads((ROOT/'references/composition.json').read_text(encoding='utf8'))
@@ -48,6 +48,7 @@ def styling(name,prefs,kind,choice=None):
     name=venue.resolve(name or prefs.get('targetVenue') or None)
     cfg=dict(POLICY['venues'].get(name,POLICY['default']))
     cfg['venue']=name
+    cfg['calibration']=calibrate.select(name)
     cfg['preference']=preference(prefs,kind)
     cfg['selected']=choice or cfg['preference']['recommended'] or cfg['first']
     cfg['source']='explicit' if choice else ('history' if cfg['preference']['recommended'] else 'composition')

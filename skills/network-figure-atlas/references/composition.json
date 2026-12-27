@@ -2,7 +2,7 @@
   "default": {
     "first": "A",
     "width_mm": 176,
-    "font": "Liberation Sans",
+    "font": "Arial",
     "colours": [
       "#20678A",
       "#B24831",
@@ -10,13 +10,14 @@
       "#735196"
     ],
     "marker": "o",
-    "notes": "先保证同量共轴、不同分组可辨。"
+    "notes": "先保证同量共轴、不同分组可辨。",
+    "number_font": "Times New Roman"
   },
   "venues": {
     "Nature Communications": {
       "first": "B",
       "width_mm": 180,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#126C83",
         "#B7422F",
@@ -24,12 +25,13 @@
         "#AD7619"
       ],
       "marker": "o",
-      "notes": "机制与读数用相同对象、位置和符号。用一处变化解释另一处读数。"
+      "notes": "机制与读数用相同对象、位置和符号。用一处变化解释另一处读数。",
+      "number_font": "Times New Roman"
     },
     "Communications Physics": {
       "first": "A",
       "width_mm": 175,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#194B7F",
         "#B34821",
@@ -37,12 +39,13 @@
         "#825994"
       ],
       "marker": "s",
-      "notes": "主图保留全参数范围。确有密集转变区才加局部图，并标范围。"
+      "notes": "主图保留全参数范围。确有密集转变区才加局部图，并标范围。",
+      "number_font": "Times New Roman"
     },
     "PRL": {
       "first": "C",
       "width_mm": 89,
-      "font": "STIXGeneral",
+      "font": "Arial",
       "colours": [
         "#222222",
         "#A42E2B",
@@ -50,12 +53,13 @@
         "#16715C"
       ],
       "marker": "o",
-      "notes": "优先单栏。理论线配空心点，保留尺寸与边界条件，不从视觉坍缩断言临界行为。"
+      "notes": "优先单栏。理论线配空心点，保留尺寸与边界条件，不从视觉坍缩断言临界行为。",
+      "number_font": "Times New Roman"
     },
     "PRE": {
       "first": "C",
       "width_mm": 88,
-      "font": "STIXGeneral",
+      "font": "Arial",
       "colours": [
         "#222222",
         "#2B6193",
@@ -63,12 +67,13 @@
         "#196B65"
       ],
       "marker": "^",
-      "notes": "机制放在预测量旁。若已有残差，先显示零线再讨论偏差。"
+      "notes": "机制放在预测量旁。若已有残差，先显示零线再讨论偏差。",
+      "number_font": "Times New Roman"
     },
     "TKDE": {
       "first": "B",
       "width_mm": 177,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#255887",
         "#AB4B24",
@@ -76,12 +81,13 @@
         "#735785"
       ],
       "marker": "s",
-      "notes": "训练与评估明确分开。同一算法在各数据集的颜色、点形和顺序一致。"
+      "notes": "训练与评估明确分开。同一算法在各数据集的颜色、点形和顺序一致。",
+      "number_font": "Times New Roman"
     },
     "KDD": {
       "first": "A",
       "width_mm": 174,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#255F92",
         "#B0452A",
@@ -89,12 +95,13 @@
         "#75518A"
       ],
       "marker": "o",
-      "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。"
+      "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。",
+      "number_font": "Times New Roman"
     },
     "TPAMI": {
       "first": "B",
       "width_mm": 178,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#225E89",
         "#A73D58",
@@ -102,12 +109,13 @@
         "#846330"
       ],
       "marker": "D",
-      "notes": "并排对照输入、输出及失误，物理尺度和裁切位置保持一致。"
+      "notes": "并排对照输入、输出及失误，物理尺度和裁切位置保持一致。",
+      "number_font": "Times New Roman"
     },
     "VLDB": {
       "first": "A",
       "width_mm": 176,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#1A536D",
         "#BF5226",
@@ -115,12 +123,13 @@
         "#007D75"
       ],
       "marker": "v",
-      "notes": "用同预算切片核对吞吐率、内存或延迟，标明没有实际测量的目标。"
+      "notes": "用同预算切片核对吞吐率、内存或延迟，标明没有实际测量的目标。",
+      "number_font": "Times New Roman"
     },
     "PNAS": {
       "first": "B",
       "width_mm": 178,
-      "font": "Liberation Sans",
+      "font": "Arial",
       "colours": [
         "#166A6A",
         "#B14929",
@@ -128,7 +137,8 @@
         "#725180"
       ],
       "marker": "o",
-      "notes": "先显示主要关系，再在相同样本内定位机制。"
+      "notes": "先显示主要关系，再在相同样本内定位机制。",
+      "number_font": "Times New Roman"
     }
   },
   "questions": [

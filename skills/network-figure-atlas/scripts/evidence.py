@@ -6,7 +6,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
-from framework import common_font
+from framework import common_font,typeset
 
 # Reference lines and uncertainty bands belong to data plots, not graph edges.
 INK, MUTED, LINE, FAINT, WHITE = "#111111", "#484848", "#979797", "#DCDCDC", "#FFFFFF"
@@ -19,12 +19,21 @@ def colors(style,n):
 
 def theme(p):
     style=p['style']
+    typeset(style)
     font=common_font(' '.join(p.get('groups',[])+p.get('facets',[])+p.get('datasets',[])+p['header']),style['font'])
     mpl.rcParams.update({'font.family':font,'font.size':8,'axes.labelsize':8.2,'axes.linewidth':.7,
       'axes.spines.right':False,'axes.spines.top':False,'axes.edgecolor':INK,'text.color':INK,
       'axes.labelcolor':INK,'xtick.color':MUTED,'ytick.color':MUTED,'xtick.labelsize':7.25,'ytick.labelsize':7.25,
       'legend.frameon':False,'legend.fontsize':7.6,'text.parse_math':False,'axes.titleweight':'bold','axes.titlesize':8.7,
       'xtick.major.size':2.8,'ytick.major.size':2.8,'xtick.major.width':.65,'ytick.major.width':.65})
+
+
+    v=style.get('calibration',{}).get('values',{})
+    if v:
+        mpl.rcParams.update({'axes.linewidth':v['axis_pt'],'axes.labelsize':7.6,'axes.titlesize':v['heading_pt']})
+        for axis in ('xtick','ytick'):
+            mpl.rcParams[axis+'.major.width']=v['axis_pt']
+            mpl.rcParams[axis+'.labelsize']=v['tick_pt']
 
 
 def grid(w,n,m,height=49,**kwargs):
@@ -81,7 +90,7 @@ def series(p,rows,variant):
                 ax.vlines(x,low,high,color=cc[i],lw=.75,alpha=.75)
             marker='' if isline else markers[i]
             line='-' if isline or not theory and variant!='C' else 'none'
-            ax.plot(line_x,line_y,ls=line,lw=1.1,color=cc[i],ms=3.9,marker=marker,mew=.83,
+            ax.plot(line_x,line_y,ls=line,lw=style.get("calibration",{}).get("values",{}).get("curve_pt",1.1),color=cc[i],ms=3.9,marker=marker,mew=.83,
                     mfc=cc[i] if variant=='C' and not theory else WHITE,label=g)
             if split:
                 ax.set_ylabel(label(g),color=cc[i])
@@ -186,4 +195,9 @@ def matrix(p,rows,var):
 
 def draw(p,rows,var):
     theme(p)
-    return {'paired':paired,'matrix':matrix}.get(p['kind'],series)(p,rows,var)
+    fig={'paired':paired,'matrix':matrix}.get(p['kind'],series)(p,rows,var)
+    import re
+    for a in fig.axes:
+        for lab in [*a.get_xticklabels(),*a.get_yticklabels()]:
+            if re.fullmatch(r'[-+−–.,%0-9eE]+',lab.get_text()):lab.set_fontfamily(p['style']['number_font'])
+    return fig

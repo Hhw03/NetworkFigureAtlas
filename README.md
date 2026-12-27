@@ -16,6 +16,12 @@ A 和 B 有三位共同合作者 C、D、E。D 只同两个人合作过，E 却�
 
 [换一种排法](https://hhw03.github.io/NetworkFigureAtlas/#studio)　·　[可编辑 SVG](examples/framework/links/A.svg)　·　[矢量 PDF](examples/framework/links/A.pdf)　·　[输入与留出边](examples/framework/links/framework.json)　·　[参考论文、图号和许可](examples/framework/)
 
+### 把圆点缩小一点，字还放得下吗？
+
+上图的黑边原来是 0.68 pt，节点直径是 13.71 pt。我们从 73 篇论文的 200 张图中逐张检查可测的部分。能用来量小型示意网络的只有 16 篇、19 张。把边宽、明度、节点大小和间距放在一起考虑，这张图的边改为 0.84 pt，带字节点改为 10.67 pt。数字用 Times New Roman，英文用 Arial。这样的取舍是否合适，最好把同一张图放在一起看。
+
+[切换原版、只换字体和实测校准版](https://hhw03.github.io/NetworkFigureAtlas/calibration.html)　·　[测量过程与局限](skills/network-figure-atlas/references/calibration.md)　·　[复用提示词](skills/network-figure-atlas/references/calibration-prompt.md)
+
 **换成自己的方法**　把方法段落和下面这句话一起发给 Codex 就可以了。
 
 > 请用 https://github.com/Hhw03/NetworkFigureAtlas 里的 network-figure-atlas，给我附上的方法画一张论文框架图。选一个样本，沿着它从输入走到输出。分支在哪一步合并，哪些数据只用来验证，都请画清楚。给我能修改的 SVG、PDF、Python 源码和图注，列出实际看过的参考图。没有提供的实验结果请留空。

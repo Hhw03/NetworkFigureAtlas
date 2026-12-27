@@ -1,0 +1,201 @@
+id	nodes	edges	letters	axes	ticks	words	paths	node_pt	edge_pt	edge_L	gap_pt	edge_node	gap_node	inner_pt	node_font	axis_pt	tick_pt	word_pt	tick_word	line_pt	line_axis	method_pt	font_hint	status
+CP001																								out_of_scope
+CP002				0	0	1	24													0.93401			Times-Roman,Times-Roman:Italic	measured
+CP003				2	6	4	0									0.9	4.93619	5.80729	0.85				ArialMT	measured
+CP004	6	4	0					7.21646	0.73022	26.79209	13.92503	0.1012	1.93009											measured
+CP005				10	28	14	10									0.53009	8.91743	9.90826	0.9	2.11541	3.99066		DejaVuSans,TeXGyreHeros-Regular	measured
+CP006	396	1701	0					5.67075	0.19848	28.8519	5.26973	0.035	0.96437										STIXGeneral-Regular,STIXGeneral-Italic	measured
+CP007				2	18	2	2									0.54463	6.94406	12.25422	0.56667	1.02119	1.87502		DejaVuSans,STIXGeneral-Italic	measured
+CP008				4	12	4	0									0.45386	7.94248	7.94248	1.0				DejaVuSans,STIXGeneral-Regular	measured
+CP009																								image_only
+CP010																								image_only
+CP011				0	0	0	0																	image_only
+CP012				0	0	34	0																Barlow-Regular,DejaVuSans-Oblique	no_axis_or_curve
+CP013				16	105	22	40									0.33568	9.19671	7.10655	1.29412	0.4196	1.25		CMR17,CMMI12	measured
+CP014				0	0	0	0																NimbusSanL-Regu	image_only
+CP015				0	0	0	0																NimbusSanL-Regu	image_only
+CP016																								out_of_scope
+CP017				2	4	42	0									0.27809	7.61877	7.52415	1.01258				CMSS17,CMR17	measured
+CP018				0	0	5	0																HelveticaNeue-Light	no_axis_or_curve
+CP019				0	0	0	8													0.93401			Times-Roman,Times-Italic	measured
+CP020				1	2	0	2									0.20034	10.01688			0.30051	1.5		Times-Roman,Times-Italic	measured
+CP021	48	60	0					2.96365	0.33639	36.14581	7.16839	0.11351	2.20932										ArialMT	measured
+CP022				1	6	13	0									0.50562	6.3202	6.3202	1.0				ArialMT	measured
+CP023																								no_matched_edges
+KDD001	10	17	10					16.9954	1.68621	0.0	18.7841	0.09922	1.10524	11.2414	1.51186								ArialMT	measured
+KDD002	5	5	5					18.526	1.83807	0.0	29.3646	0.09922	1.58505	12.2538	1.51186								ArialMT	measured
+KDD003																								image_only
+KDD004				0	0	11	24													0.43587			CMR12,CMMI12	measured
+KDD005																								image_only
+KDD006				0	0	0	0																	image_only
+KDD007						0																		image_only
+KDD008				0	0	9	0																LinLibertineT	image_only
+KDD009						1																	LinLibertineT	image_only
+KDD010						0																		image_only
+KDD011				0	0	12	27													0.7857			DejaVuSerif,LinLibertineT	measured
+KDD012																							CourierNewPS-BoldMT,Helvetica-Light	no_matched_edges
+KDD013						0																		image_only
+KDD014				0	0	0	0																	image_only
+KDD015				6	24	1	9									0.17374	5.4295			1.0859	6.25014		TimesNewRomanPS-BoldMT,DejaVuSans-BoldOblique	measured
+KDD016	5	3	0					6.43624	0.98508	0.0	7.01078	0.15305	1.08927										CambriaMath,Calibri-Bold	measured
+KDD017				0	0	11	0																Arial-BoldMT	no_axis_or_curve
+KDD018				0	0	36	16													0.9446			Arial-BoldMT,LinLibertineT	measured
+KDD019						0																		image_only
+KDD020				2	28	6	4									0.31381	5.62748	6.75297	0.83333	0.31381	1.0		CMR17,CMMI12	measured
+KDD021				2	11	20	1									0.31381	5.64858	5.64858	1.0	0.31381	1.0		DejaVuSans	measured
+KDD022				2	9	2	1									0.3051	5.47128	5.47128	1.0	0.3051	1.0		NimbusSanL-Regu	measured
+KDD023						0																	CambriaMath	no_method_text
+KDD024				2	15	12	6									0.1635	6.1314	6.1314	1.0	0.81752	5.00012		DejaVuSans,LinLibertineTB	measured
+KDD025				8	44	8	0									0.1635	6.1314	7.45951	0.82196				DejaVuSans,DejaVuSans-Oblique	measured
+KDD026				4	28	36	0									0.1635	5.72264	5.72264	1.0				DejaVuSans,LinLibertineTB	measured
+NC001																								out_of_scope
+NC002	196	336	0					6.13	0.683	0.0	5.02462	0.1194	0.89079										MyriadPro-Semibold,MyriadPro-Regular	measured
+NC003				4	16	7	3									0.873	7.6856	6.9841	1.10044	1.048	1.20046		DejaVuSans,DejaVuSans-Oblique	measured
+NC004				7	48	21	8									0.558	7.00145	5.00105	1.4	0.7815	1.40054		Helvetica,Helvetica-Oblique	measured
+NC005																								out_of_scope
+NC006																								out_of_scope
+NC007						17																5.61312	TimesNewRomanPSMT,ArialMT	measured
+NC008				0	0	6	0																ArialMT	no_axis_or_curve
+NC009																								out_of_scope
+NC010				0	0	9	0																MyriadPro-Regular,MyriadPro-Semibold	no_axis_or_curve
+NC011				0	0	0	98													1.122			MyriadPro-Semibold	measured
+NC012				0	0	0	0																	no_axis_or_curve
+NC013				4	5	12	0									0.672	7.167	7.167	1.0				ArialMT,Arial-BoldMT	measured
+NC014																								out_of_scope
+NC015	37	36	0					5.64349	0.828	53.23288	18.65043	0.14673	3.30473										Helvetica,Helvetica-Oblique	measured
+NC016	248	612	0					2.14601	0.477	50.40313	5.5919	0.18049	2.41949										Helvetica,Helvetica-Bold	measured
+NC017																								out_of_scope
+NC018						0																		no_method_text
+NC019	36	51	0					10.74559	3.947	48.23266	9.36142	0.36731	0.87119											measured
+NC020				0	0	0	12													0.239				measured
+NC021				6	13	17	0									0.939	8.2655	8.26551	1.0				DejaVuSans,DejaVuSans-Oblique	measured
+NC022				0	0	0	0																	no_axis_or_curve
+NC023						4																7.7191	ArialMT	measured
+PNAS001	25	42	0					14.07899	1.97108	68.50005	4.88313	0.14	0.34685										Helvetica-Bold	measured
+PNAS002																								out_of_scope
+PNAS003																								out_of_scope
+PNAS004				6	21	0	18									0.58811	8.23347			0.58811	1.0		Helvetica	measured
+PNAS005				1	9	0	1									0.58811	8.23347			0.58811	1.0		Helvetica	measured
+PNAS006																								no_matched_edges
+PNAS007				0	0	0	0																	no_axis_or_curve
+PNAS008																								no_matched_edges
+PNAS009																								out_of_scope
+PNAS010				2	10	3	2									0.44822	8.93083	8.93083	1.0	0.56027	1.24999		CMR12,CMR17	measured
+PNAS011				27	142	32	8									0.30808	7.67323	5.90836	1.29871	0.7702	2.5		CMR17,CMR12	measured
+PNAS012				0	0	0	0																	image_only
+PNAS013				0	0	0	0																	image_only
+PNAS014				14	93	9	7									0.28663	5.71122	4.99732	1.14286	0.71658	2.50002		CMR12,CMR17	measured
+PNAS015				20	130	20	34									0.28673	6.42728	5.99877	1.07143	0.71682	2.49998		CMR17,CMR12	measured
+PNAS016				22	96	18	36									0.37483	8.40221	6.53503	1.28572	0.23427	0.625		CMR12,CMR17	measured
+PNAS017				0	0	0	0																	image_only
+PNAS018				0	0	0	0																	image_only
+PNAS019				29	159	30	0									0.35285	8.78824	6.81089	1.29032				CMR17,CMR12	measured
+PNAS020				10	60	4	18									0.33598	9.20504	6.81643	1.35042	0.41998	1.25001		CMR12,CMR17	measured
+PRE001																								out_of_scope
+PRE002																								out_of_scope
+PRE003				9	50	29	14									0.06667	5.3414	6.51308	0.8201	0.66665	9.99925		Helvetica,CMMI10	measured
+PRE004																								out_of_scope
+PRE005				2	21	1	1									0.97256	10.65819			0.97256	1.0		Unknown	measured
+PRE006				0	0	0	0																CMR9	image_only
+PRE007																								ambiguous_transform
+PRE008																								out_of_scope
+PRE009				0	0	0	27													0.67184				measured
+PRE010																								out_of_scope
+PRE011				4	42	0	2									0.525	8.36862			0.735	1.4		CMR17,CMR12	measured
+PRE012				2	11	15	0									0.83856	10.02516	6.68344	1.5				CMR12,CMSS10	measured
+PRE013																								out_of_scope
+PRE014																								image_only
+PRE015																								image_only
+PRE016				2	6	14	0									0.21882	7.00224	7.0023	0.99999				Helvetica	measured
+PRE017	27	15	27					11.19046	0.6351	12.24676	11.77273	0.05675	1.05774	7.93875	1.4096								MyriadPro-Regular	measured
+PRE018				8	27	9	16									0.2156	6.7375	10.78	0.625	0.67375	3.125		DejaVuSans	measured
+PRE019				0	0	3	4													1.02472			DejaVuSans	measured
+PRE020				0	0	5	0																DejaVuSans,DejaVuSans-Oblique	no_axis_or_curve
+PRE021																								out_of_scope
+PRE022				2	12	9	0									0.55889	6.9861	6.9861	1.0				DejaVuSans	measured
+PRE023				0	0	4	0																DejaVuSans,DejaVuSans-Oblique	no_axis_or_curve
+PRE024																								out_of_scope
+PRL001																								image_only
+PRL002				0	0	0	0																	image_only
+PRL003				0	0	0	0																	image_only
+PRL004				0	0	0	0																	image_only
+PRL005				0	0	0	0																	image_only
+PRL006				4	44	8	12									0.41423	7.26313	4.95213	1.46667	0.99414	2.39997		CMR8,CMMI8	measured
+PRL007				10	86	22	20									0.25719	4.50955	3.58714	1.25714	0.61724	2.39994		CMR8,CMMI8	measured
+PRL008	674	9462	0					2.84903	0.18735	55.35607	0.95596	0.06576	0.33554										SFRM0900	measured
+PRL009	345	1220	0					4.2889	1.11833	83.87557	-0.28677	0.26075	-0.06686										SFRM0700,SFRM1200	measured
+PRL010																								out_of_scope
+PRL011				2	10	2	4									0.33966	12.6806	10.7763	1.17671	0.52081	1.53333		Times-Roman,Times-Italic	measured
+PRL012				14	18	6	7									0.33669	8.79887	8.79887	1.0	0.67338	2.0		Times-Roman,Times-Italic	measured
+PRL013	6	15	0					13.5051	0.45	63.47059	48.24906	0.03332	3.57277										CMUSerif-Roman	measured
+PRL014																								page_path_limit
+PRL015				5	20	0	5									0.94768	8.30843			1.13722	1.2		CMR8,CMMI8	measured
+PRL016				7	38	0	8									0.15835	3.14963			0.79158	4.99893		Helvetica,Helvetica-Bold	measured
+PRL017				8	39	0	8									0.15963	3.19199			0.79797	4.99887		Helvetica,Helvetica-Bold	measured
+PRL018																							CambriaMath,DejaVuSans-Bold	no_matched_edges
+PRL019				0	0	0	13													1.57418			DejaVuSans	measured
+PRL020				0	0	0	35													2.0152			DejaVuSans	measured
+PRL021				0	0	0	0																	image_only
+PRL022																								image_only
+PRL023				16	98	4	11									0.45382	4.52129	5.22774	0.86487	0.79419	1.75001		NimbusRomNo9L-Regu,CMMI10	measured
+PRL024				14	98	8	15									0.44578	4.44111	4.10802	1.08108	1.11444	2.49998		NimbusRomNo9L-Regu,CMMI10	measured
+TKDE001						2																	TimesNewRomanPSMT	no_method_text
+TKDE002						21																8.274	TimesNewRomanPSMT,TimesNewRomanPS-BoldMT	measured
+TKDE003				6	37	15	24									0.37575	6.32106	4.21404	1.5	0.74799	1.99066		Helvetica,Helvetica-Bold	measured
+TKDE004				12	79	24	0									0.38342	6.45012	7.1668	0.9				Helvetica,Helvetica-Bold	measured
+TKDE005				2	10	3	1									0.28904	5.67273	6.75325	0.84	1.15346	3.99066		Helvetica,Helvetica-Bold	measured
+TKDE006				4	18	8	4									0.2684	6.271	8.02688	0.78125	1.07109	3.99065		Helvetica,Helvetica-Bold	measured
+TKDE007	15	18	15					6.61336	0.55345	0.0	8.99743	0.0837	1.36093	4.07343	1.62354								Calibri,Bold,Comic Sans MS	measured
+TKDE008	4	4	0					7.15928	0.63659	0.0	8.75079	0.08901	1.22453										Comic Sans MS,Bold	measured
+TKDE009																								page_path_limit
+TKDE010	32	35	0					6.08865	0.7513	0.0	8.87618	0.12339	1.45783										CambriaMath,TimesNewRomanPSMT	measured
+TKDE011				6	29	12	0									0.24607	5.53662	5.53662	1.0				TimesNewRomanPSMT,URWPalladioL-Roma	measured
+TKDE012				0	0	0	0																	image_only
+TKDE013				0	0	0	0																	image_only
+TKDE014																							NimbusRomNo9L-Regu,CMMI8	image_only
+TKDE015																							NimbusRomNo9L-Regu	image_only
+TKDE016				0	0	5	0																NimbusRomNo9L-Regu	image_only
+TKDE017																								image_only
+TKDE018						0																		image_only
+TKDE019				0	0	0	0																	image_only
+TKDE020				0	0	0	0																	image_only
+TPAMI001																							Calibri	no_matched_edges
+TPAMI002	4	3	0					11.28201	1.5	0.0	5.79378	0.13295	0.51352										Calibri	measured
+TPAMI003				0	0	3	0																Arial,Arial,Italic	no_axis_or_curve
+TPAMI004																								ambiguous_transform
+TPAMI005																								ambiguous_transform
+TPAMI006																								ambiguous_transform
+TPAMI007				3	20	20	10									0.58297	7.2871	8.01581	0.90909	2.55048	4.37498		DejaVuSans	measured
+TPAMI008						44																6.13537	ArialMT	measured
+TPAMI009						0																	ArialMT	no_method_text
+TPAMI010				0	0	13	0																TimesNewRomanPSMT,TimesNewRomanPS-BoldMT	no_axis_or_curve
+TPAMI011				0	0	0	0																	no_axis_or_curve
+TPAMI012						8																4.08165	TimesNewRoman,CambriaMath	measured
+TPAMI013																								out_of_scope
+TPAMI014																								out_of_scope
+TPAMI015				0	0	3	0																NimbusRomNo9L-Regu	image_only
+TPAMI016				0	0	0	0																	image_only
+TPAMI017						0																		image_only
+TPAMI018				19	94	70	0									0.13521	3.78397	3.24336	1.16668				Helvetica,NimbusRomNo9L-Regu	measured
+TPAMI019																								out_of_scope
+TPAMI020				4	18	10	6									0.14107	4.51194	4.0608	1.1111	0.56407	3.99851		Helvetica,NimbusRomNo9L-Regu	measured
+VLDB001																								ambiguous_transform
+VLDB002				2	14	26	0									0.24988	3.71696	4.9976	0.74375				DejaVuSans,LinLibertineTB	measured
+VLDB003				15	92	64	39									0.21894	4.92606	4.92606	1.0	0.54734	2.49995		DejaVuSans,LinLibertineTB	measured
+VLDB004				1	6	9	0									0.12561	3.1402	3.1402	1.0				DejaVuSans	measured
+VLDB005	9	14	9					9.88712	0.67512	12.23175	13.17502	0.06828	1.33254	6.75685	1.46328								TimesNewRomanPSMT,LinLibertineT	measured
+VLDB006				3	2	0	0									0.288	5.5948						ArialMT,LinLibertineT	measured
+VLDB007				12	54	15	27									0.27472	5.4945	6.04395	0.90909	0.54945	2.00004		ArialMT,Arial-BoldMT	measured
+VLDB008	22	28	0					4.73868	0.20147	12.23175	20.94288	0.04241	4.41956										TimesNewRomanPSMT,TimesNewRomanPS-ItalicMT	measured
+VLDB009	11	23	0					5.03225	0.60776	48.83838	11.89323	0.12077	2.3634										ArialMT	measured
+VLDB010						26																6.10284	ArialMT,Arial-BoldMT	measured
+VLDB011				12	55	31	74									0.19247	3.36823	4.52427	0.74448	0.36088	1.87499		ArialMT,DejaVuSans	measured
+VLDB012				4	22	8	6									0.16484	6.1815	6.1815	1.0	0.51512	3.12497		DejaVuSans,DejaVuSans-Oblique	measured
+VLDB013						7																7.60643	CambriaMath,TimesNewRomanPSMT	measured
+VLDB014				4	22	10	8									0.17163	6.4362	6.4362	1.0	0.32181	1.87502		DejaVuSans,DejaVuSans-Oblique	measured
+VLDB015																								out_of_scope
+VLDB016						7																9.8801	TimesNewRomanPSMT	measured
+VLDB017	21	13	0					3.51241	0.24767	70.30189	13.34552	0.07051	3.79953										TimesNewRomanPS-BoldMT,CambriaMath	measured
+VLDB018				18	65	30	71									0.22518	6.73896	6.8676	0.98127	0.98518	4.37508		TimesNewRomanPSMT	measured
+VLDB019																								image_only
+VLDB020				0	0	0	0																	image_only

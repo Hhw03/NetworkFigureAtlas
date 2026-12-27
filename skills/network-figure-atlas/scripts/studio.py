@@ -1,6 +1,7 @@
 """Plan, compare and replay figures. No browser upload, no learned parameters or external services."""
 import json, html, shutil, argparse
 from pathlib import Path
+import calibrate
 from composition import POLICY, plan, styling, digest, LETTERS
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -40,6 +41,14 @@ def plan_text(p):
         content+=['','## 构图','',p['style']['notes'],'']
         for i,t in zip(LETTERS,p['variants']):content.append('- '+i+'　'+t)
         content+=['','首选 '+p['style']['selected']+'。同一份输入用于全部候选图。']
+    st=p['style']
+    content+=['','## 图稿尺度','',f"标签 {st['font']}，数字 {st['number_font']}。最终嵌入字体见各版 proof.json。"]
+    if st.get('calibration'):
+        m=st['calibration']
+        keys=('edge_pt','diameter_pt','letter_pt','spacing','axis_pt','tick_pt') if p['kind']=='framework' else ('axis_pt','tick_pt','curve_pt')
+        content+=['','按对象选用下列参数。spacing 表示最近邻中心距与节点直径之比的目标，其余单位为 pt。图幅和碰撞限制优先。','']
+        for k in keys:content.append(f"- {k}　{m['values'][k]:g}")
+        content+=['','完整的测量来源、论文数、四分位数和取值范围见 plan.json 的 style.calibration。']
     if p.get('at_values'):
         content+=['','## 指定横坐标的实测值','']+['- '+r['facet']+' '+r['group']+'  '+str(r['observed'] if r['observed']!=None else '无对应测量') for r in p['at_values']]
     for r in p.get('matching',[]):
@@ -86,6 +95,14 @@ def main(args):
         p['style']['colours']=[framework.INK,p['style']['framework_ink']['accent']]
         if info:
             p['variants']=['训练网络、局部贡献、所有候选的排名与验证','四步分区对照','单栏纵排，沿步骤阅读']
+    style=p['style']
+    custom=getattr(args,'profile',None)
+    if custom:style['calibration']=calibrate.select(style.get('venue'),custom)
+    if getattr(args,'font_only',False):style.pop('calibration',None)
+    if not args.plan_only:
+        import framework
+        style['strict_fonts']=getattr(args,'strict_fonts',False)
+        framework.typeset(style)
     dest.mkdir(exist_ok=True,parents=True)
     (dest/'plan.md').write_text(plan_text(p),encoding='utf8')
     (dest/'plan.json').write_text(dump(p),encoding='utf8')
@@ -123,4 +140,8 @@ def register(sub):
         a.add_argument('--at',type=float)
         a.add_argument('--out',required=True)
         a.add_argument('--choose',choices=tuple(LETTERS))
+        a.add_argument('--strict-fonts',action='store_true',help='require Arial and Times New Roman when rendering')
+        c=a.add_mutually_exclusive_group()
+        c.add_argument('--profile',help='custom calibration.json')
+        c.add_argument('--font-only',action='store_true',help='hold the previous geometry fixed for comparison')
         a.set_defaults(func=main,plan_only=cmd=='plan')

@@ -338,217 +338,226 @@ z
 " clip-path="url(#pc81c886001)" style="stroke: #000000; stroke-width: 0.88; stroke-linecap: round"/>
    </g>
    <g id="nfa-node-1">
-    <path d="M 422.82075 51.081982 
-C 424.260144 51.081982 425.640777 50.510105 426.658581 49.492301 
-C 427.676386 48.474496 428.248263 47.093863 428.248263 45.65447 
-C 428.248263 44.215076 427.676386 42.834443 426.658581 41.816639 
-C 425.640777 40.798834 424.260144 40.226957 422.82075 40.226957 
-C 421.381357 40.226957 420.000724 40.798834 418.982919 41.816639 
-C 417.965115 42.834443 417.393238 44.215076 417.393238 45.65447 
-C 417.393238 47.093863 417.965115 48.474496 418.982919 49.492301 
-C 420.000724 50.510105 421.381357 51.081982 422.82075 51.081982 
+    <path d="M 422.82075 50.98802 
+C 424.235224 50.98802 425.591956 50.426043 426.59214 49.425859 
+C 427.592324 48.425675 428.1543 47.068944 428.1543 45.65447 
+C 428.1543 44.239996 427.592324 42.883264 426.59214 41.88308 
+C 425.591956 40.882896 424.235224 40.32092 422.82075 40.32092 
+C 421.406276 40.32092 420.049545 40.882896 419.049361 41.88308 
+C 418.049177 42.883264 417.4872 44.239996 417.4872 45.65447 
+C 417.4872 47.068944 418.049177 48.425675 419.049361 49.425859 
+C 420.049545 50.426043 421.406276 50.98802 422.82075 50.98802 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="nfa-node-2">
-    <path d="M 447.6239 51.081982 
-C 449.063293 51.081982 450.443926 50.510105 451.461731 49.492301 
-C 452.479536 48.474496 453.051413 47.093863 453.051413 45.65447 
-C 453.051413 44.215076 452.479536 42.834443 451.461731 41.816639 
-C 450.443926 40.798834 449.063293 40.226957 447.6239 40.226957 
-C 446.184507 40.226957 444.803874 40.798834 443.786069 41.816639 
-C 442.768264 42.834443 442.196387 44.215076 442.196387 45.65447 
-C 442.196387 47.093863 442.768264 48.474496 443.786069 49.492301 
-C 444.803874 50.510105 446.184507 51.081982 447.6239 51.081982 
+    <path d="M 447.6239 50.98802 
+C 449.038374 50.98802 450.395105 50.426043 451.395289 49.425859 
+C 452.395473 48.425675 452.95745 47.068944 452.95745 45.65447 
+C 452.95745 44.239996 452.395473 42.883264 451.395289 41.88308 
+C 450.395105 40.882896 449.038374 40.32092 447.6239 40.32092 
+C 446.209426 40.32092 444.852695 40.882896 443.852511 41.88308 
+C 442.852326 42.883264 442.29035 44.239996 442.29035 45.65447 
+C 442.29035 47.068944 442.852326 48.425675 443.852511 49.425859 
+C 444.852695 50.426043 446.209426 50.98802 447.6239 50.98802 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="nfa-node-3">
-    <path d="M 422.82075 80.262158 
-C 424.260144 80.262158 425.640777 79.690281 426.658581 78.672477 
-C 427.676386 77.654672 428.248263 76.274039 428.248263 74.834646 
-C 428.248263 73.395252 427.676386 72.014619 426.658581 70.996815 
-C 425.640777 69.97901 424.260144 69.407133 422.82075 69.407133 
-C 421.381357 69.407133 420.000724 69.97901 418.982919 70.996815 
-C 417.965115 72.014619 417.393238 73.395252 417.393238 74.834646 
-C 417.393238 76.274039 417.965115 77.654672 418.982919 78.672477 
-C 420.000724 79.690281 421.381357 80.262158 422.82075 80.262158 
+    <path d="M 422.82075 80.168196 
+C 424.235224 80.168196 425.591956 79.606219 426.59214 78.606035 
+C 427.592324 77.605851 428.1543 76.24912 428.1543 74.834646 
+C 428.1543 73.420172 427.592324 72.06344 426.59214 71.063256 
+C 425.591956 70.063072 424.235224 69.501096 422.82075 69.501096 
+C 421.406276 69.501096 420.049545 70.063072 419.049361 71.063256 
+C 418.049177 72.06344 417.4872 73.420172 417.4872 74.834646 
+C 417.4872 76.24912 418.049177 77.605851 419.049361 78.606035 
+C 420.049545 79.606219 421.406276 80.168196 422.82075 80.168196 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="nfa-node-4">
-    <path d="M 447.6239 80.262158 
-C 449.063293 80.262158 450.443926 79.690281 451.461731 78.672477 
-C 452.479536 77.654672 453.051413 76.274039 453.051413 74.834646 
-C 453.051413 73.395252 452.479536 72.014619 451.461731 70.996815 
-C 450.443926 69.97901 449.063293 69.407133 447.6239 69.407133 
-C 446.184507 69.407133 444.803874 69.97901 443.786069 70.996815 
-C 442.768264 72.014619 442.196387 73.395252 442.196387 74.834646 
-C 442.196387 76.274039 442.768264 77.654672 443.786069 78.672477 
-C 444.803874 79.690281 446.184507 80.262158 447.6239 80.262158 
+    <path d="M 447.6239 80.168196 
+C 449.038374 80.168196 450.395105 79.606219 451.395289 78.606035 
+C 452.395473 77.605851 452.95745 76.24912 452.95745 74.834646 
+C 452.95745 73.420172 452.395473 72.06344 451.395289 71.063256 
+C 450.395105 70.063072 449.038374 69.501096 447.6239 69.501096 
+C 446.209426 69.501096 444.852695 70.063072 443.852511 71.063256 
+C 442.852326 72.06344 442.29035 73.420172 442.29035 74.834646 
+C 442.29035 76.24912 442.852326 77.605851 443.852511 78.606035 
+C 444.852695 79.606219 446.209426 80.168196 447.6239 80.168196 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="nfa-node-5">
-    <path d="M 422.82075 109.442334 
-C 424.260144 109.442334 425.640777 108.870457 426.658581 107.852653 
-C 427.676386 106.834848 428.248263 105.454215 428.248263 104.014822 
-C 428.248263 102.575428 427.676386 101.194795 426.658581 100.176991 
-C 425.640777 99.159186 424.260144 98.587309 422.82075 98.587309 
-C 421.381357 98.587309 420.000724 99.159186 418.982919 100.176991 
-C 417.965115 101.194795 417.393238 102.575428 417.393238 104.014822 
-C 417.393238 105.454215 417.965115 106.834848 418.982919 107.852653 
-C 420.000724 108.870457 421.381357 109.442334 422.82075 109.442334 
+    <path d="M 422.82075 109.348372 
+C 424.235224 109.348372 425.591956 108.786395 426.59214 107.786211 
+C 427.592324 106.786027 428.1543 105.429296 428.1543 104.014822 
+C 428.1543 102.600348 427.592324 101.243616 426.59214 100.243432 
+C 425.591956 99.243248 424.235224 98.681272 422.82075 98.681272 
+C 421.406276 98.681272 420.049545 99.243248 419.049361 100.243432 
+C 418.049177 101.243616 417.4872 102.600348 417.4872 104.014822 
+C 417.4872 105.429296 418.049177 106.786027 419.049361 107.786211 
+C 420.049545 108.786395 421.406276 109.348372 422.82075 109.348372 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="nfa-node-6">
-    <path d="M 447.6239 109.442334 
-C 449.063293 109.442334 450.443926 108.870457 451.461731 107.852653 
-C 452.479536 106.834848 453.051413 105.454215 453.051413 104.014822 
-C 453.051413 102.575428 452.479536 101.194795 451.461731 100.176991 
-C 450.443926 99.159186 449.063293 98.587309 447.6239 98.587309 
-C 446.184507 98.587309 444.803874 99.159186 443.786069 100.176991 
-C 442.768264 101.194795 442.196387 102.575428 442.196387 104.014822 
-C 442.196387 105.454215 442.768264 106.834848 443.786069 107.852653 
-C 444.803874 108.870457 446.184507 109.442334 447.6239 109.442334 
+    <path d="M 447.6239 109.348372 
+C 449.038374 109.348372 450.395105 108.786395 451.395289 107.786211 
+C 452.395473 106.786027 452.95745 105.429296 452.95745 104.014822 
+C 452.95745 102.600348 452.395473 101.243616 451.395289 100.243432 
+C 450.395105 99.243248 449.038374 98.681272 447.6239 98.681272 
+C 446.209426 98.681272 444.852695 99.243248 443.852511 100.243432 
+C 442.852326 101.243616 442.29035 102.600348 442.29035 104.014822 
+C 442.29035 105.429296 442.852326 106.786027 443.852511 107.786211 
+C 444.852695 108.786395 446.209426 109.348372 447.6239 109.348372 
 z
-" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.72; stroke-linejoin: miter"/>
+" clip-path="url(#pc81c886001)" style="fill: #ffffff; stroke: #d00000; stroke-width: 0.8405; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="6.377953" y="15.084238" transform="rotate(-0 6.377953 15.084238)">a</text>
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start" x="3.569679" y="15.956941" transform="rotate(-0 3.569679 15.956941)">a</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 8.15px; font-family: 'Liberation Sans'; text-anchor: start" x="18.425197" y="14.57998" transform="rotate(-0 18.425197 14.57998)">Split the data</text>
+    <text style="font-size: 8.1077px; font-family: 'Arial'; text-anchor: start" x="18.425197" y="15.269597" transform="rotate(-0 18.425197 15.269597)">Split the data</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 7.55px; font-family: 'Liberation Sans'; text-anchor: middle" x="61.653543" y="136.881517" transform="rotate(-0 61.653543 136.881517)">Keep test cases apart</text>
+    <text style="font-size: 7.55px; font-family: 'Arial'; text-anchor: start" x="25.142805" y="137.533884" transform="rotate(-0 25.142805 137.533884)">Keep test cases apart</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="47.063455" y="76.774099" transform="rotate(-0 47.063455 76.774099)">Train</text>
+    <text style="font-size: 7.5px; font-family: 'Arial'; text-anchor: start" x="38.661112" y="77.422146" transform="rotate(-0 38.661112 77.422146)">Train</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="93.751737" y="76.774099" transform="rotate(-0 93.751737 76.774099)">Test</text>
+    <text style="font-size: 7.5px; font-family: 'Arial'; text-anchor: start" x="86.876346" y="77.422146" transform="rotate(-0 86.876346 77.422146)">Test</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 7.3px; font-family: 'Liberation Sans'; text-anchor: middle" x="61.653543" y="105.902556" transform="rotate(-0 61.653543 105.902556)">Time</text>
+    <text style="font-size: 7.3px; font-family: 'Arial'; text-anchor: start" x="53.680004" y="106.533322" transform="rotate(-0 53.680004 106.533322)">Time</text>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="129.685039" y="15.084238" transform="rotate(-0 129.685039 15.084238)">b</text>
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start" x="126.600594" y="15.956941" transform="rotate(-0 126.600594 15.956941)">b</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 8.15px; font-family: 'Liberation Sans'; text-anchor: start" x="141.732283" y="14.57998" transform="rotate(-0 141.732283 14.57998)">Fit two models</text>
+    <text style="font-size: 8.1077px; font-family: 'Arial'; text-anchor: start" x="141.732283" y="15.269597" transform="rotate(-0 141.732283 15.269597)">Fit two models</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 7.55px; font-family: 'Liberation Sans'; text-anchor: middle" x="184.96063" y="136.881517" transform="rotate(-0 184.96063 136.881517)">Same training set</text>
+    <text style="font-size: 7.55px; font-family: 'Arial'; text-anchor: start" x="155.586411" y="137.533884" transform="rotate(-0 155.586411 137.533884)">Same training set</text>
    </g>
    <g id="text_10">
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Liberation Sans'; text-anchor: middle" x="152.862436" y="53.404099" transform="rotate(-0 152.862436 53.404099)">A</text>
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Arial'; text-anchor: start" x="150.190343" y="54.043505" transform="rotate(-0 150.190343 54.043505)">A</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Liberation Sans'; text-anchor: middle" x="184.96063" y="53.404099" transform="rotate(-0 184.96063 53.404099)">B</text>
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Arial'; text-anchor: start" x="182.288536" y="54.043505" transform="rotate(-0 182.288536 54.043505)">B</text>
    </g>
    <g id="text_12">
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Liberation Sans'; text-anchor: middle" x="217.058824" y="53.404099" transform="rotate(-0 217.058824 53.404099)">C</text>
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Arial'; text-anchor: start" x="214.38673" y="54.043505" transform="rotate(-0 214.38673 54.043505)">C</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="152.862436" y="100.09238" transform="rotate(-0 152.862436 100.09238)">A</text>
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Arial'; text-anchor: start; fill: #d00000" x="150.190343" y="100.731786" transform="rotate(-0 150.190343 100.731786)">A</text>
    </g>
    <g id="text_14">
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="217.058824" y="100.09238" transform="rotate(-0 217.058824 100.09238)">C</text>
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Arial'; text-anchor: start; fill: #d00000" x="214.38673" y="100.731786" transform="rotate(-0 214.38673 100.731786)">C</text>
    </g>
    <g id="text_15">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="252.992126" y="15.084238" transform="rotate(-0 252.992126 15.084238)">c</text>
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start" x="250.183853" y="15.956941" transform="rotate(-0 250.183853 15.956941)">c</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.15px; font-family: 'Liberation Sans'; text-anchor: start" x="265.03937" y="14.57998" transform="rotate(-0 265.03937 14.57998)">Score both arms</text>
+    <text style="font-size: 8.1077px; font-family: 'Arial'; text-anchor: start" x="265.03937" y="15.269597" transform="rotate(-0 265.03937 15.269597)">Score both arms</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 7.55px; font-family: 'Liberation Sans'; text-anchor: middle" x="308.267717" y="136.881517" transform="rotate(-0 308.267717 136.881517)">Same held-out cases</text>
+    <text style="font-size: 7.55px; font-family: 'Arial'; text-anchor: start" x="272.80749" y="137.533884" transform="rotate(-0 272.80749 137.533884)">Same held-out cases</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 6.9px; font-family: 'Liberation Sans'; text-anchor: start" x="261.579435" y="56.192819" transform="rotate(-0 261.579435 56.192819)">Full</text>
+    <text style="font-size: 6.9px; font-family: 'Arial'; text-anchor: start" x="261.579435" y="56.789022" transform="rotate(-0 261.579435 56.789022)">Full</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle" x="302.431681" y="56.128171" transform="rotate(-0 302.431681 56.128171)">1</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start" x="300.769181" y="56.702772" transform="rotate(-0 300.769181 56.702772)">1</text>
    </g>
    <g id="text_20">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle" x="316.438166" y="56.128171" transform="rotate(-0 316.438166 56.128171)">2</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start" x="314.775666" y="56.702772" transform="rotate(-0 314.775666 56.702772)">2</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle" x="330.44465" y="56.128171" transform="rotate(-0 330.44465 56.128171)">3</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start" x="328.78215" y="56.702772" transform="rotate(-0 328.78215 56.702772)">3</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle" x="344.451135" y="56.128171" transform="rotate(-0 344.451135 56.128171)">4</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start" x="342.788635" y="56.702772" transform="rotate(-0 342.788635 56.702772)">4</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 6.9px; font-family: 'Liberation Sans'; text-anchor: start; fill: #d00000" x="261.579435" y="97.045066" transform="rotate(-0 261.579435 97.045066)">Ablated</text>
+    <text style="font-size: 6.9px; font-family: 'Arial'; text-anchor: start; fill: #d00000" x="261.579435" y="97.641269" transform="rotate(-0 261.579435 97.641269)">Ablated</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="302.431681" y="96.980417" transform="rotate(-0 302.431681 96.980417)">1</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start; fill: #d00000" x="300.769181" y="97.555019" transform="rotate(-0 300.769181 97.555019)">1</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="316.438166" y="96.980417" transform="rotate(-0 316.438166 96.980417)">2</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start; fill: #d00000" x="314.775666" y="97.555019" transform="rotate(-0 314.775666 97.555019)">2</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="330.44465" y="96.980417" transform="rotate(-0 330.44465 96.980417)">3</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start; fill: #d00000" x="328.78215" y="97.555019" transform="rotate(-0 328.78215 97.555019)">3</text>
    </g>
    <g id="text_27">
-    <text style="font-size: 6.65px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #d00000" x="344.451135" y="96.980417" transform="rotate(-0 344.451135 96.980417)">4</text>
+    <text style="font-size: 6.65px; font-family: 'Times New Roman'; text-anchor: start; fill: #d00000" x="342.788635" y="97.555019" transform="rotate(-0 342.788635 97.555019)">4</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="376.299213" y="15.084238" transform="rotate(-0 376.299213 15.084238)">d</text>
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start" x="373.214767" y="15.956941" transform="rotate(-0 373.214767 15.956941)">d</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 8.15px; font-family: 'Liberation Sans'; text-anchor: start" x="388.346457" y="14.57998" transform="rotate(-0 388.346457 14.57998)">Compare in pairs</text>
+    <text style="font-size: 8.1077px; font-family: 'Arial'; text-anchor: start" x="388.346457" y="15.269597" transform="rotate(-0 388.346457 15.269597)">Compare in pairs</text>
    </g>
    <g id="text_30">
-    <text style="font-size: 7.55px; font-family: 'Liberation Sans'; text-anchor: middle" x="431.574803" y="136.881517" transform="rotate(-0 431.574803 136.881517)">One difference per run</text>
+    <text style="font-size: 7.55px; font-family: 'Arial'; text-anchor: start" x="393.871991" y="137.533884" transform="rotate(-0 393.871991 137.533884)">One difference per run</text>
    </g>
    <g id="text_31">
-    <text style="font-size: 6.9px; font-family: 'Liberation Sans'; text-anchor: start" x="387.804539" y="47.438767" transform="rotate(-0 387.804539 47.438767)">Run 1</text>
+    <text style="font-size: 6.9px; font-family: 'Arial'; text-anchor: start" x="387.804539" y="48.03497" transform="rotate(-0 387.804539 48.03497)">Run </text>
    </g>
    <g id="text_32">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="422.82075" y="47.490485" transform="rotate(-0 422.82075 47.490485)">F</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman'; text-anchor: start" x="402.378633" y="48.03497" transform="rotate(-0 402.378633 48.03497)">1</text>
    </g>
    <g id="text_33">
-    <text style="font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="435.222325" y="47.593923" transform="rotate(-0 435.222325 47.593923)">−</text>
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="420.630855" y="48.128396" transform="rotate(-0 420.630855 48.128396)">F</text>
    </g>
    <g id="text_34">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="447.6239" y="47.490485" transform="rotate(-0 447.6239 47.490485)">A</text>
+    <text style="font-size: 7.5px; font-family: 'Arial'; text-anchor: start" x="433.032091" y="48.24197" transform="rotate(-0 433.032091 48.24197)">−</text>
    </g>
    <g id="text_35">
-    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Liberation Sans'; text-anchor: middle" x="474.761464" y="47.69736" transform="rotate(-0 474.761464 47.69736)">Δ</text>
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="445.232326" y="48.128396" transform="rotate(-0 445.232326 48.128396)">A</text>
    </g>
    <g id="text_36">
-    <text style="font-size: 6.9px; font-family: 'Liberation Sans'; text-anchor: start" x="387.804539" y="76.618943" transform="rotate(-0 387.804539 76.618943)">Run 2</text>
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Arial'; text-anchor: start" x="471.922401" y="48.37997" transform="rotate(-0 471.922401 48.37997)">Δ</text>
    </g>
    <g id="text_37">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="422.82075" y="76.670661" transform="rotate(-0 422.82075 76.670661)">F</text>
+    <text style="font-size: 6.9px; font-family: 'Arial'; text-anchor: start" x="387.804539" y="77.215146" transform="rotate(-0 387.804539 77.215146)">Run </text>
    </g>
    <g id="text_38">
-    <text style="font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="435.222325" y="76.774099" transform="rotate(-0 435.222325 76.774099)">−</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman'; text-anchor: start" x="402.378633" y="77.215146" transform="rotate(-0 402.378633 77.215146)">2</text>
    </g>
    <g id="text_39">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="447.6239" y="76.670661" transform="rotate(-0 447.6239 76.670661)">A</text>
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="420.630855" y="77.308572" transform="rotate(-0 420.630855 77.308572)">F</text>
    </g>
    <g id="text_40">
-    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Liberation Sans'; text-anchor: middle" x="474.761464" y="76.877536" transform="rotate(-0 474.761464 76.877536)">Δ</text>
+    <text style="font-size: 7.5px; font-family: 'Arial'; text-anchor: start" x="433.032091" y="77.422146" transform="rotate(-0 433.032091 77.422146)">−</text>
    </g>
    <g id="text_41">
-    <text style="font-size: 6.9px; font-family: 'Liberation Sans'; text-anchor: start" x="387.804539" y="105.799119" transform="rotate(-0 387.804539 105.799119)">Run 3</text>
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="445.232326" y="77.308572" transform="rotate(-0 445.232326 77.308572)">A</text>
    </g>
    <g id="text_42">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="422.82075" y="105.850837" transform="rotate(-0 422.82075 105.850837)">F</text>
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Arial'; text-anchor: start" x="471.922401" y="77.560146" transform="rotate(-0 471.922401 77.560146)">Δ</text>
    </g>
    <g id="text_43">
-    <text style="font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="435.222325" y="105.954275" transform="rotate(-0 435.222325 105.954275)">−</text>
+    <text style="font-size: 6.9px; font-family: 'Arial'; text-anchor: start" x="387.804539" y="106.395322" transform="rotate(-0 387.804539 106.395322)">Run </text>
    </g>
    <g id="text_44">
-    <text style="font-size: 7.1px; font-family: 'Liberation Sans'; text-anchor: middle" x="447.6239" y="105.850837" transform="rotate(-0 447.6239 105.850837)">A</text>
+    <text style="font-size: 6.9px; font-family: 'Times New Roman'; text-anchor: start" x="402.378633" y="106.395322" transform="rotate(-0 402.378633 106.395322)">3</text>
    </g>
    <g id="text_45">
-    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Liberation Sans'; text-anchor: middle" x="474.761464" y="106.057712" transform="rotate(-0 474.761464 106.057712)">Δ</text>
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="420.630855" y="106.488748" transform="rotate(-0 420.630855 106.488748)">F</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7.5px; font-family: 'Arial'; text-anchor: start" x="433.032091" y="106.602322" transform="rotate(-0 433.032091 106.602322)">−</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7.1708px; font-family: 'Arial'; text-anchor: start" x="445.232326" y="106.488748" transform="rotate(-0 445.232326 106.488748)">A</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Arial'; text-anchor: start" x="471.922401" y="106.740322" transform="rotate(-0 471.922401 106.740322)">Δ</text>
    </g>
   </g>
  </g>

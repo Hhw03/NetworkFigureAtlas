@@ -8,7 +8,15 @@ p=argparse.ArgumentParser()
 p.add_argument('--from-run',type=Path,help='reuse previously inspected compose output')
 args=p.parse_args()
 data={k:v for k,v in policy.items() if k in ('venues','variants','default')}
+sys.path.insert(0,str(SKILL/'scripts'))
+import calibrate,atlas
+item=atlas.templates()[0]
+src=atlas.recipe(item,values=calibrate.select(None)['values'])
+# Publish one small shared suffix. Download each template's actual drawing module on request.
+a=src.index('from matplotlib import font_manager as fm\n',src.index('def draw('))
+data['templateTail']=src[a:].replace('TEMPLATE='+repr(item['id']),'TEMPLATE=__TEMPLATE__').replace('EXPECTED='+repr(item['fields']),'EXPECTED=__FIELDS__')
 data['ids']={}
+data['sizes']={k:calibrate.select(k)['values'] for k in [*policy['venues'],'default']}
 data['sample']=(ROOT/'examples/paired_budget.csv').read_text(encoding='utf8')
 with tempfile.TemporaryDirectory() as tmp:
     for ex in ('links','model','control'):
@@ -17,6 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable,str(SKILL/'scripts/atlas.py'),'compose','--example',ex,'--venue','KDD','--out',str(folder)],check=True)
         plan=json.loads((folder/'plan.json').read_text(encoding='utf8'))
         assert plan['kind']=='framework' and plan['style']['venue']=='KDD' and all(not q['warnings'] for q in plan['audits'].values())
+        data['frameworkStyle']=plan['style']
         data['ids'][ex]='framework-'+plan['input_sha256'][:16]
         target=ROOT/'examples/framework'/ex
         target.mkdir(parents=True,exist_ok=True)
