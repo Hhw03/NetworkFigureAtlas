@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三版选图 · Figure Atlas</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.6 Arial,'PingFang SC','Microsoft YaHei',sans-serif;margin:auto;max-width:1200px;color:#172334;padding:18px}h1{font-size:24px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:15px}article{border:1px solid #d6dde5;border-radius:13px;padding:13px;display:flex;flex-direction:column;justify-content:space-between}
+div{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:6px 0}b{margin-right:auto}img{display:block;width:100%;height:365px;object-fit:contain}button,a{font:inherit;text-decoration:none;color:#1b50a6;cursor:pointer}button{border:0;border-radius:20px;background:#e2efff;padding:6px 14px}button[aria-pressed=true],#copy{color:white;background:#184f95}article:has([aria-pressed=true]){outline:2px solid #245dac}
+#msg{color:#40556b}textarea{display:block;width:100%;height:108px;padding:12px;border:1px solid #ccd4e0;border-radius:8px}a:hover{text-decoration:underline}
+</style>
+<h1>@@TITLE@@</h1><p>同一份输入，三种排法。点图放大。<a href="plan.md">查看构图依据</a>　<a href="plan.json">查看数据检查</a></p>
+<main>@@CARDS@@</main>
+<p id="msg" aria-live="polite"></p>
+<div><button id="copy">复制给 Codex</button><button id="save">下载偏好</button><button id="undo">撤销本次选择</button></div>
+<textarea id="prompt" readonly aria-label="绘图提示词"></textarea>
+<p>只在当前浏览器记录选择。换设备时下载偏好，在图库导入，或把 JSON 交给 Codex。每组候选图只计一次。</p>
+<script>
+const job=@@DATA@@,key='nfa.v13.local.'+job.set,el=id=>document.getElementById(id);
+let saved='',volatile=false;
+try{saved=localStorage.getItem(key)||''}catch{volatile=true}
+let old=(job.preferences.choices||[]).find(v=>v?.set===job.set)?.layout||'';
+function paint(v){
+ saved=['A','B','C'].includes(v)?v:'';
+ document.querySelectorAll('[data-id]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.id===saved));b.textContent=b.dataset.id===saved?'已选':'选这一版'});
+ try{if(saved)localStorage.setItem(key,saved);else localStorage.removeItem(key)}catch{volatile=true}
+ const k=saved||job.recommendation;
+ el('msg').textContent=(saved?'已选 ':'建议 ')+k+' · '+job.labels[k.charCodeAt(0)-65]+(volatile?'。浏览器不允许保存，请下载偏好。':'');
+ el('prompt').value='使用 $network-figure-atlas v1.3，按本次 '+job.kind+' 构图 '+k+'（'+job.labels[k.charCodeAt(0)-65]+'）绘制。按原输入运行 compose --choose '+k+'，检查 plan.json 和该版的 proof.png，修正后交付 SVG、PDF、Python 和图注。数据和简图取自随附材料。';
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>paint(b.dataset.id));
+el('undo').onclick=()=>paint('');
+el('copy').onclick=async()=>{el('prompt').select();try{await navigator.clipboard.writeText(el('prompt').value)}catch{if(!document.execCommand('copy')){el('msg').textContent='选中文字后按 Ctrl+C 或 ⌘C 复制';return}}el('msg').textContent='已复制，可粘贴给 Codex。'};
+el('save').onclick=()=>{
+ const choices=(job.preferences.choices||[]).filter(q=>q&&q.set!==job.set);
+ if(saved)choices.push({kind:job.kind,set:job.set,layout:saved,when:Date.now()});
+ const data={...job.preferences,schema:'figure-atlas.v1.3',items:job.preferences.items||[],choices};
+ const a=document.createElement('a');a.download='FigureAtlas_Preferences.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};paint(saved||old);
+</script></html>

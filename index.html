@@ -1,16 +1,16 @@
 <!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Figure Atlas · 复杂网络绘图参考库</title><link rel="stylesheet" href="gallery/atlas.css?v=1.2.0"><link rel="icon" href="gallery/mark.svg" type="image/svg+xml"></head>
+<title>Figure Atlas · 复杂网络绘图参考库</title><link rel="stylesheet" href="gallery/atlas.css?v=1.3.0"><link rel="stylesheet" href="gallery/studio.css?v=1.3.0"><link rel="icon" href="gallery/mark.svg" type="image/svg+xml"></head>
 <body><header><div class="shell head">
 <button id="brand" aria-label="回到论文图库"><img src="gallery/mark.svg" width="35" height="35" alt=""><span>Figure Atlas</span></button>
-<nav><button data-tab="gallery">论文图库</button><button data-tab="templates">Python 模板</button><button data-tab="likes"><i data-icon="heart"></i>我的收藏<span id="nlikes">0</span></button></nav>
+<nav><button data-tab="gallery">论文图库</button><button data-tab="studio">三版试画</button><button data-tab="templates">Python 模板</button><button data-tab="likes"><i data-icon="heart"></i>我的收藏<span id="nlikes">0</span></button></nav>
 <div class="tools"><a class="linkRepo" href="https://github.com/Hhw03/NetworkFigureAtlas" rel="noreferrer" target="_blank">GitHub</a><button id="help" class="icon" title="使用说明" aria-label="使用说明"><i data-icon="help"></i></button><button id="export"><i data-icon="export"></i>偏好</button><button id="editPrompt" title="查看提示词，选填主题和文件名">提示词</button><button class="primary" id="copyCodex">复制给 Codex</button></div>
 </div></header>
 <main class="shell"><section class="intro"><div><h1 id="heading">复杂网络绘图参考库</h1><div class="sub" id="sub"></div></div>
 <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索图形、论文、DOI 或模板编号" aria-label="搜索"><kbd>/</kbd></label></section>
 <div id="shelf"></div><section class="filterbar"><div id="topics"></div><div class="choices"><div id="source"></div><div id="pick"></div><button class="icon" id="layout" title="切换网格大小" aria-label="切换网格大小"></button></div></section>
-<div id="status"></div><section id="list"><div class="blank">正在读取论文图源…</div></section><div id="next"></div>
-<footer>Figure Atlas <span>v1.2.0</span> <button id="credit">来源与使用说明</button><a href="https://github.com/Hhw03/NetworkFigureAtlas">GitHub</a><button id="top">回到顶部</button></footer>
+<section id="studio" hidden></section><div id="status"></div><section id="list"><div class="blank">正在读取论文图源…</div></section><div id="next"></div>
+<footer>Figure Atlas <span>v1.3.0</span> <button id="credit">来源与使用说明</button><a href="https://github.com/Hhw03/NetworkFigureAtlas">GitHub</a><button id="top">回到顶部</button></footer>
 </main>
 <dialog id="detail" aria-labelledby="itemTitle"></dialog><dialog id="popup"></dialog>
 <div id="toast" role="status"></div><input id="upload" type="file" accept=".json" hidden>
-<script src="gallery/templates.js"></script><script src="gallery/profiles.js?v=1.2.0"></script><script src="gallery/load.js?v=1.2.0"></script></body></html>
+<script src="gallery/templates.js"></script><script src="gallery/profiles.js?v=1.3.0"></script><script src="gallery/studio-data.js?v=1.3.0"></script><script src="gallery/studio.js?v=1.3.0"></script><script src="gallery/load.js?v=1.3.0"></script></body></html>

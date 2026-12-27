@@ -53,7 +53,7 @@ GROUPS = """网络导航 贪婪导航 贪心导航 路径选择 贪心路由 导
 小世界 small-world
 时空网络 空间网络 地理 交通网络 空间地图 交通 空间 spatial transport
 同步 相位 同步动力学 synchronization
-示意图 机制图 机制示意图 方法示意 流程图 schematic workflow
+示意图 机制图 机制示意图 方法示意 流程图 框架图 框架 架构 schematic workflow framework architecture
 双曲空间 网络几何 双曲几何 庞加莱 hyperbolic
 嵌入 网络嵌入 embedding
 直方图 箱线图 小提琴图 概率分布 分布图 distribution
@@ -138,7 +138,7 @@ def retrieve(r,folder):
         raise ValueError("unexpected reference host")
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.2"}),timeout=20) as response:
+            with urlopen(Request(url,headers={"User-Agent":"NetworkFigureAtlas/1.3"}),timeout=20) as response:
                 data=response.read(35_000_001)
             break
         except (URLError, TimeoutError) as exc:
@@ -351,6 +351,17 @@ def render(args):
         mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42})
         for ext in ("png","pdf","svg"):
             fig.savefig(path(ext),dpi=240,bbox_inches="tight",pad_inches=.1)
+        import proof
+        suggestions=proof.artists(fig)
+        if code=="T21":
+            pos={row[v]:(float(row[v+"_x"]),float(row[v+"_y"])) for row in rows for v in ("source","target")}
+            span=max((max(c)-min(c) for c in zip(*pos.values())),default=0)
+            if len(pos)<=600:
+                suggestions+=proof.geometry([dict(nodes=pos,edges=[(r['source'],r['target']) for r in rows],radius=max(span*.009,1.e-8))])
+            else:suggestions.append("Large graph. Inspect edge overlap manually.")
+        from composition import styling
+        target_mm=styling(name,{},'series')['width_mm'] if name else round(fig.get_figwidth()*25.4,2)
+        proof.proof(path("pdf"),target_mm,target/"review",suggestions,quiet=True)
         plt.close(fig)
     path("csv").write_bytes(original)
     source=recipe(t,family)
@@ -401,6 +412,12 @@ def auto(args):
         raise SystemExit("Empty CSV or duplicate column names. Inspect the input table.")
     if args.preferences and not args.venue:
         args.venue=load(Path(args.preferences)).get("targetVenue") or None
+    import composition, studio
+    raw_preferences=load(Path(args.preferences)) if args.preferences else {}
+    evidence=composition.plan(args.task,args.csv,raw_preferences,args.venue)
+    target.mkdir(exist_ok=True,parents=True)
+    dump(target/"plan.json",evidence)
+    (target/"plan.md").write_text(studio.plan_text(evidence),encoding='utf8')
     prefs=preferences(args.preferences)
     all_t=templates()
     compatible=[t for t in all_t if set(t["fields"]).issubset(header)
@@ -425,12 +442,24 @@ def auto(args):
     palette=load(Path(args.preferences)).get("palette") if args.preferences else None
     if palette in venue.PALETTES:
         selection['palette_for_final_edit']=venue.PALETTES[palette]
+    selection["plan"]="plan.json"
+    if evidence["status"]=="ready":
+        selection["suggested_layout"]=evidence["style"]["selected"]
+        # An A/B/C choice must change the rendered result, not just metadata.
+        if evidence["style"]["preference"]["votes"]:
+            dest=target/"compare"
+            if not dest.exists():
+                studio.main(types.SimpleNamespace(csv=args.csv,out=dest,task=args.task,preferences=args.preferences,
+                    venue=args.venue,choose=None,x=None,y=None,facet=None,group=None,mode=None,baseline=None,at=None,plan_only=False))
+                selection["comparison"]="compare/compare.html"
     dump(target/"selection.json",selection)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(required=True)
+    import studio
+    studio.register(sub)
     s=sub.add_parser("search",help="rank paper figures and compatible templates locally")
     s.add_argument("task",nargs="?",default="")
     s.add_argument("--id",nargs="+")
@@ -474,7 +503,9 @@ def main():
     v.set_defaults(func=venue.show)
     d=sub.add_parser("doctor",help="check indexes, samples and dependencies")
     d.set_defaults(func=doctor)
-    args=parser.parse_args();args.func(args)
+    args=parser.parse_args()
+    try:args.func(args)
+    except (ValueError,KeyError,csv.Error,OSError) as exc:parser.error(str(exc))
 
 if __name__=="__main__":main()
 

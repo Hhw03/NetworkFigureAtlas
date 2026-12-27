@@ -1,0 +1,347 @@
+{
+  "default": {
+    "first": "A",
+    "width_mm": 176,
+    "font": "Liberation Sans",
+    "colours": [
+      "#20678A",
+      "#B24831",
+      "#177B6C",
+      "#735196"
+    ],
+    "marker": "o",
+    "notes": "先保证同量共轴、不同分组可辨。"
+  },
+  "venues": {
+    "Nature Communications": {
+      "first": "B",
+      "width_mm": 180,
+      "font": "Liberation Sans",
+      "colours": [
+        "#126C83",
+        "#B7422F",
+        "#755398",
+        "#AD7619"
+      ],
+      "marker": "o",
+      "notes": "机制与读数用相同对象、位置和符号。用一处变化解释另一处读数。"
+    },
+    "Communications Physics": {
+      "first": "A",
+      "width_mm": 175,
+      "font": "Liberation Sans",
+      "colours": [
+        "#194B7F",
+        "#B34821",
+        "#147463",
+        "#825994"
+      ],
+      "marker": "s",
+      "notes": "主图保留全参数范围。确有密集转变区才加局部图，并标范围。"
+    },
+    "PRL": {
+      "first": "C",
+      "width_mm": 89,
+      "font": "STIXGeneral",
+      "colours": [
+        "#222222",
+        "#A42E2B",
+        "#235C94",
+        "#16715C"
+      ],
+      "marker": "o",
+      "notes": "优先单栏。理论线配空心点，保留尺寸与边界条件，不从视觉坍缩断言临界行为。"
+    },
+    "PRE": {
+      "first": "C",
+      "width_mm": 88,
+      "font": "STIXGeneral",
+      "colours": [
+        "#222222",
+        "#2B6193",
+        "#AB4127",
+        "#196B65"
+      ],
+      "marker": "^",
+      "notes": "机制放在预测量旁。若已有残差，先显示零线再讨论偏差。"
+    },
+    "TKDE": {
+      "first": "B",
+      "width_mm": 177,
+      "font": "Liberation Sans",
+      "colours": [
+        "#255887",
+        "#AB4B24",
+        "#0D706A",
+        "#735785"
+      ],
+      "marker": "s",
+      "notes": "训练与评估明确分开。同一算法在各数据集的颜色、点形和顺序一致。"
+    },
+    "KDD": {
+      "first": "A",
+      "width_mm": 174,
+      "font": "Liberation Sans",
+      "colours": [
+        "#255F92",
+        "#B0452A",
+        "#137568",
+        "#75518A"
+      ],
+      "marker": "o",
+      "notes": "沿输入、特征、计算、输出跟踪一个样本。模型框图和效果证据分开。"
+    },
+    "TPAMI": {
+      "first": "B",
+      "width_mm": 178,
+      "font": "Liberation Sans",
+      "colours": [
+        "#225E89",
+        "#A73D58",
+        "#0B766F",
+        "#846330"
+      ],
+      "marker": "D",
+      "notes": "并排对照输入、输出及失误，物理尺度和裁切位置保持一致。"
+    },
+    "VLDB": {
+      "first": "A",
+      "width_mm": 176,
+      "font": "Liberation Sans",
+      "colours": [
+        "#1A536D",
+        "#BF5226",
+        "#695497",
+        "#007D75"
+      ],
+      "marker": "v",
+      "notes": "用同预算切片核对吞吐率、内存或延迟，标明没有实际测量的目标。"
+    },
+    "PNAS": {
+      "first": "B",
+      "width_mm": 178,
+      "font": "Liberation Sans",
+      "colours": [
+        "#166A6A",
+        "#B14929",
+        "#2E5996",
+        "#725180"
+      ],
+      "marker": "o",
+      "notes": "先显示主要关系，再在相同样本内定位机制。"
+    }
+  },
+  "questions": [
+    {
+      "pattern": "召回|检索|recall|qps|throughput",
+      "fields": [
+        "dataset",
+        "method",
+        "recall",
+        "qps"
+      ],
+      "aim": "在相同召回率下比较查询吞吐量。",
+      "guard": "核对 k、硬件和测量预算。时延与吞吐量不能直接互换。",
+      "templates": [
+        "T06",
+        "T81",
+        "T82"
+      ]
+    },
+    {
+      "pattern": "配对|消融|ablat|paired",
+      "fields": [
+        "dataset",
+        "run",
+        "full",
+        "ablated"
+      ],
+      "aim": "去掉一个组件后，同一次重复的指标怎样改变？",
+      "guard": "确认配对键及指标方向。重复划分不一定相互独立。",
+      "templates": [
+        "T10",
+        "T87",
+        "T89"
+      ]
+    },
+    {
+      "pattern": "理论|预测误差|theor|residual",
+      "fields": [
+        "degree",
+        "mean",
+        "theory"
+      ],
+      "aim": "观测偏离理论的位置在哪里？",
+      "guard": "残差使用观测减理论。缺少独立重复时不构造区间。",
+      "templates": [
+        "T05",
+        "T80"
+      ]
+    },
+    {
+      "pattern": "预测|跨数据集|算法比较|benchmark|link prediction",
+      "fields": [
+        "dataset",
+        "method",
+        "score"
+      ],
+      "aim": "比较方法差异会不会因数据集改变。",
+      "guard": "检查时间划分、负采样和测试集泄漏，指标越大未必越好。",
+      "templates": [
+        "T07",
+        "T71",
+        "T76"
+      ]
+    },
+    {
+      "pattern": "供需|交点|capacity|demand",
+      "fields": [
+        "time",
+        "demand",
+        "capacity"
+      ],
+      "aim": "差值在什么时间改变符号？",
+      "guard": "只能锁定实测变号区间。区分首次观测越界与拟合交点。",
+      "templates": [
+        "T09"
+      ]
+    },
+    {
+      "pattern": "临界|标度|渗流|scaling|percolation",
+      "fields": [
+        "L",
+        "p",
+        "observable"
+      ],
+      "aim": "有限尺寸改变曲线的位置还是形状？",
+      "guard": "先给未变换曲线。没有独立的临界参数和指数就不自动坍缩。",
+      "templates": [
+        "T04",
+        "T61",
+        "T62"
+      ]
+    },
+    {
+      "pattern": "导航|路径|routing|navigation",
+      "fields": [
+        "source",
+        "target",
+        "source_x",
+        "source_y",
+        "target_x",
+        "target_y",
+        "start",
+        "goal"
+      ],
+      "aim": "局部决策第一次偏离最短路在哪里？",
+      "guard": "标明平局和失败规则，分开报告可达性与条件跳数。",
+      "templates": [
+        "T21",
+        "T22",
+        "T23"
+      ]
+    },
+    {
+      "pattern": "社团|拓扑|community",
+      "fields": [
+        "source",
+        "target",
+        "source_group",
+        "target_group"
+      ],
+      "aim": "哪些跨组边改变了网络的整体结构？",
+      "guard": "结构与邻接矩阵锁定相同节点顺序。不要用真实标签伪造可分性。",
+      "templates": [
+        "T11",
+        "T01",
+        "T29"
+      ]
+    },
+    {
+      "pattern": "传播|感染|epidemic",
+      "fields": [
+        "time",
+        "susceptible",
+        "infected",
+        "removed"
+      ],
+      "aim": "传播高峰与群体构成如何对应？",
+      "guard": "检查人群总量、单位及重复实验，单条轨迹不代表均值。",
+      "templates": [
+        "T56",
+        "T57"
+      ]
+    },
+    {
+      "pattern": "反演|重建|reconstruct",
+      "fields": [
+        "source",
+        "target",
+        "actual",
+        "predicted"
+      ],
+      "aim": "哪些边被误加或遗漏？",
+      "guard": "同一评估集合中区分未观测、负例和真值。",
+      "templates": [
+        "T25",
+        "T08",
+        "T98"
+      ]
+    },
+    {
+      "pattern": "学习曲线|训练|validation",
+      "fields": [
+        "epoch",
+        "training_loss",
+        "validation_loss"
+      ],
+      "aim": "训练和验证误差何时开始分离？",
+      "guard": "选模型不能使用测试集，报告实际观察到的轮次。",
+      "templates": [
+        "T88"
+      ]
+    },
+    {
+      "pattern": "韧性|移除|鲁棒|robust",
+      "fields": [
+        "removed",
+        "random",
+        "fixed",
+        "adaptive"
+      ],
+      "aim": "相同删除比例下的响应差异有多大？",
+      "guard": "横轴分母固定。说明自适应排序何时重算。",
+      "templates": [
+        "T60",
+        "T34"
+      ]
+    }
+  ],
+  "variants": {
+    "framework": [
+      "按信息流横向展开",
+      "按阶段分区对照",
+      "单栏纵排，沿步骤阅读"
+    ],
+    "series": [
+      "共轴比较走势",
+      "分组共尺度，单条曲线突出采样位置",
+      "强调实测点与数值差异"
+    ],
+    "matrix": [
+      "逐行对齐的点图",
+      "带数值的矩阵",
+      "每个数据集标出极差并保留各方法观测点"
+    ],
+    "paired": [
+      "逐对连线与差值",
+      "逐次重复与差值",
+      "配对散点与差值"
+    ],
+    "theory": [
+      "理论线、实测点与残差",
+      "分组核对与残差",
+      "突出实测点和偏离方向"
+    ]
+  }
+}

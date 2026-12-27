@@ -1,0 +1,114 @@
+"""Plan, compare and replay figures. No browser upload, no learned parameters or external services."""
+import json, html, shutil, argparse
+from pathlib import Path
+from composition import POLICY, plan, styling, digest, LETTERS
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def dump(obj):
+    return json.dumps(obj,ensure_ascii=False,indent=2,allow_nan=False)+'\n'
+
+
+def handoff(p,folder,prefs):
+    esc=html.escape
+    cards=[]
+    for k,label in zip(LETTERS,p['variants']):
+        check=p['audits'][k]
+        cards.append(f'''<article><div><b>{k}　{esc(label)}</b>
+        <button data-id="{k}">选这一版</button></div>
+        <a href="{k}/figure.svg"><img src="{k}/figure.svg" alt="{k}"></a>
+        <div><a href="{k}/figure.pdf">PDF</a><a href="{k}/figure.svg">SVG</a>
+        <a href="{k}/proof.png">灰度校样</a><a href="{k}/proof.json">复核 {check['flag_count']} 项</a></div></article>''')
+    content=(ROOT/'assets/compare.html').read_text(encoding='utf-8')
+    # Private preferences stay with the local comparison. Never inject executable markup.
+    state=dict(kind=p['kind'],set=p['kind']+'-'+p['input_sha256'][:16],labels=p['variants'],
+               recommendation=p['style']['selected'],preferences=prefs)
+    content=content.replace('@@CARDS@@',''.join(cards)).replace('@@DATA@@',json.dumps(state,ensure_ascii=True).replace('<','\\u003c'))
+    content=content.replace('@@TITLE@@',esc(p['task'] or '科研绘图'))
+    (folder/'compare.html').write_text(content,encoding='utf8')
+
+
+def plan_text(p):
+    content=['# '+p['task'],'',p.get('question',{}).get('aim',''),'',f"**数据**　{p.get('origin','用户提供')}"]
+    for i,panel in enumerate(p['panels']):
+        content+=['',f"**{chr(97+i)}　{panel['show']}**　{panel['why']}"]
+    if p['checks']:content+=['','## 复核事项','']+['- '+item for item in p['checks']]
+    if p.get('variants'):
+        content+=['','## 构图','',p['style']['notes'],'']
+        for i,t in zip(LETTERS,p['variants']):content.append('- '+i+'　'+t)
+        content+=['','首选 '+p['style']['selected']+'。同一份输入用于全部候选图。']
+    if p.get('at_values'):
+        content+=['','## 指定横坐标的实测值','']+['- '+r['facet']+' '+r['group']+'  '+str(r['observed'] if r['observed']!=None else '无对应测量') for r in p['at_values']]
+    for r in p.get('matching',[]):
+        content+=['',f"{r['facet']} {r['group']} 与基线共有 {r['n']} 个横坐标。实测变号区间为 {r['sign_change_brackets']}，实测相等处为 {r['observed_zero']}。"]
+    return '\n'.join(content)+'\n'
+
+
+def main(args):
+    dest=Path(args.out)
+    prefs=json.loads(Path(args.preferences).read_text(encoding='utf-8-sig')) if args.preferences else {}
+    if not isinstance(prefs,dict) or not isinstance(prefs.get('choices',[]),list):raise ValueError('Invalid preferences')
+    if dest.exists() and any(dest.iterdir()):raise ValueError('Choose a new output folder. Existing files were left unchanged.')
+    if args.csv:
+        p=plan(args.task or '按数据构图',args.csv,prefs,args.venue,args.choose,
+               x=args.x,y=args.y,facet=args.facet,group=args.group,baseline=args.baseline,at=args.at,mode=args.mode)
+        p.update(input='data.csv',origin='输入表格，'+str(p['rows'])+' 行')
+        data=Path(args.csv).read_bytes()
+    else:
+        import framework
+        if any([args.x,args.y,args.facet,args.group,args.mode,args.baseline,args.at is not None]):raise ValueError('Column options require --csv')
+        spec=framework.example(args.example) if args.example else json.loads(Path(args.spec).read_text(encoding='utf-8-sig'))
+        info=framework.validate(spec)
+        data=dump(spec).encode('utf8')
+        panels=[dict(role=icon,show=name,why=detail,columns=[]) for icon,name,detail in spec['stages']]
+        note=['核对箭头方向与数据依赖。示意方块和色深没有测量含义。']
+        if info:
+            s=info['pair']
+            panels[0]['why']=f"{len(spec['positions'])} 个节点，{len(info['train'])} 条训练边。"
+            panels[1]['why']=f"以 {s} 为例。每个共同邻居贡献其度数的倒数，和为 {info['score'][s]:.4f}。"
+            panels[2]['why']=f"{len(info['score'])} 对训练期未连边的节点按分数降序排列。前五为 "+'、'.join(info['top'])+'。'
+            panels[3]['why']=f"前五名中有 {len(info['hit'])} 对在留出期新增。共有 {len(info['test'])} 条新增边。"
+            note=['先用训练图排序，再读取留出边。分数并列时按节点对字母顺序排列。实线是命中，虚线是漏掉的新增边。',
+                  '示例用于解释算法。它不构成泛化性能证据。']
+        p=dict(kind='framework',status='ready',task=args.task or spec.get('title','方法框架'),
+               style=styling(args.venue,prefs,'framework',args.choose),panels=panels,checks=note,calculation=info,
+               input='framework.json',input_sha256=digest(data),variants=POLICY['variants']['framework'],
+               origin=('内置合成示例' if args.example else '用户提供的框架说明'))
+    dest.mkdir(exist_ok=True,parents=True)
+    (dest/'plan.md').write_text(plan_text(p),encoding='utf8')
+    (dest/'plan.json').write_text(dump(p),encoding='utf8')
+    print(p['status'],p['kind'],dest/'plan.md')
+    if p['status']!='ready':
+        print(*p['checks'],sep='\n')
+        if not args.plan_only:raise SystemExit(2)
+        return
+    if args.plan_only:return
+    if digest(data)!=p['input_sha256']:raise ValueError('Source changed during planning. Use a stable CSV.')
+    (dest/p['input']).write_bytes(data)
+    from replay import plot
+    for name in ['framework.py','evidence.py','proof.py','replay.py','requirements.txt']:
+        shutil.copyfile(ROOT/'scripts'/name,dest/name)
+    p['audits']={v:plot(dest,p,v) for v in LETTERS}
+    for k,v in p['audits'].items():
+        if v['flag_count']:print(k,'inspect',v['warnings'][:3])
+    p['selected_file']=p['style']['selected']+'/figure.svg'
+    (dest/'plan.json').write_text(dump(p),encoding='utf8')
+    handoff(p,dest,prefs)
+    print('Compare',dest/'compare.html','| suggested',p['selected_file'])
+
+
+def register(sub):
+    for cmd,label in [('plan','inspect a table and plan evidence before rendering'),('compose','render A/B/C, review at print size and record a choice')]:
+        a=sub.add_parser(cmd,help=label)
+        a.add_argument('task',nargs='?',default='')
+        g=a.add_mutually_exclusive_group(required=True)
+        g.add_argument('--csv')
+        g.add_argument('--spec',help='editable framework JSON')
+        g.add_argument('--example',choices=('links','model','control'))
+        a.add_argument('--mode',choices=('paired','matrix','theory'))
+        for key in ('x','group','facet','baseline','venue','preferences'):a.add_argument('--'+key)
+        a.add_argument('--y',nargs='+')
+        a.add_argument('--at',type=float)
+        a.add_argument('--out',required=True)
+        a.add_argument('--choose',choices=tuple(LETTERS))
+        a.set_defaults(func=main,plan_only=cmd=='plan')

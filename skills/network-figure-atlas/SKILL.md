@@ -1,15 +1,21 @@
 ---
 name: network-figure-atlas
-description: "复杂网络科研绘图、参考图检索、期刊构图和科学配色。用于检索、比较或根据数据绘制论文图，尤其是网络导航、近邻检索、网络结构与动力学、中心性、链路预测、时序演化、网络反演、临界标度、统计对照及算法基准。用户提及 NetworkFigureAtlas、Figure Atlas、绘图偏好、图源核验、复现绘图或图注引用时使用。Find and inspect scientific network figures, then produce original Python plots, SVG, PDF and citations from user data."
-metadata:
-  version: "1.2.0"
+description: "复杂网络科研绘图、科研问题与子图规划、模型架构图、框架图、同一数据三版试画、偏好学习、自动审图、参考图检索与期刊配色。用于检索、比较或根据数据绘制论文图，尤其是网络导航、近邻检索、网络结构与动力学、中心性、链路预测、时序演化、网络反演、临界标度、统计对照及算法基准。用户提及 NetworkFigureAtlas、Figure Atlas、绘图偏好、图源核验、复现绘图或图注引用时使用。Find and inspect scientific network figures, then produce original Python plots, SVG, PDF and citations from user data."
 ---
 
-# Network Figure Atlas
+# Network Figure Atlas · 1.3.0
 
 从用户要检验的结论出发，先读数据，再找并查看候选图，再选择视觉编码。默认跟随用户语言。若只要求方案或选图，按要求停在该阶段。已有数据和直接作图授权时，自主完成选图、绘图、校验。
 
 先读 [读图和用色](references/figure-design.md)。选图入口为 [Network Figure Atlas](https://hhw03.github.io/NetworkFigureAtlas/)。用户给出论文名或收藏记录时只使用该项目的选择。读取提示词内的来源、图号、喜欢的局部和配色，核对 DOI 与具体版本。没有偏好时直接作图，不要求用户操作网站。
+
+## 先决定这张图要回答什么
+
+读 [构图、三版试画和审图](references/compose.md)。把问题写成可辨别的比较，列出输入、固定条件、观测单位和结论可能不成立的情形。为每个子图说明「看哪个量，排除哪一种解释，需要哪些字段」。数据只支持一个比较时就用一张图。仅描述方法时画流程、符号和算子，不虚构性能。
+
+- 已有数据先考虑 `python scripts/atlas.py plan "问题" --csv data.csv --out work/plan`，核对诊断。曲线、矩阵、配对、理论对照和框架图用 compose。其他问题使用相应模板或新写代码。不要把模板自动补齐的假设写成观测事实。
+- 画框架时，把用户方法还原成可编辑的说明文件，执行 `python scripts/atlas.py compose --spec method.json --venue KDD --out work/figure`。仅在需要合成示例时用 --example links、model 或 control。
+- 想挑风格时，给同一份输入的 A/B/C 三版及 compare.html。无需选择时，执行选定版并完成交付。优先当前明确选择，其次本论文同图型历史，最后是期刊构图建议。网页提示中的选择用 --choose，导出文件用 --preferences。选择影响布局，不得影响测量值或基线。自动审图只作提示，必须阅读输出并修正可见缺陷。
 
 ## 1　识别数据和比较口径
 

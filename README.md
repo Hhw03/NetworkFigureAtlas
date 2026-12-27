@@ -1,78 +1,91 @@
 # Network Figure Atlas
 
-[打开图库](https://hhw03.github.io/NetworkFigureAtlas/)　·　[期刊画法](https://hhw03.github.io/NetworkFigureAtlas/#styles)　·　[配色](https://hhw03.github.io/NetworkFigureAtlas/#colours)　·　[Python 模板](https://hhw03.github.io/NetworkFigureAtlas/#templates)　·　[在 Codex 中使用](skills/network-figure-atlas/SKILL.md)
+[试画框架图](https://hhw03.github.io/NetworkFigureAtlas/#studio)　·　[打开自己的 CSV](https://hhw03.github.io/NetworkFigureAtlas/#studio-data)　·　[按论文选图](https://hhw03.github.io/NetworkFigureAtlas/)　·　[Python 模板](https://hhw03.github.io/NetworkFigureAtlas/#templates)　·　[在 Codex 中使用](skills/network-figure-atlas/SKILL.md)
 
-在一个空间网络中，一条信息从 S 传到 T 只需要 7 步。如果每个人都把信息传给自己认识的人中离 T 最近的那一个，为什么反倒走了 8 步？
+把论文中的一段方法或一份实验表交给 Codex，说清楚希望读者从图中看出什么。可以直接出图，也可以先用同一份材料试画三版。每版都能改，画图的 Python 程序和输入一起保留。
 
-![同一空间网络上的两条路径，以及分叉处的八个邻居到目标的距离和最少跳数](examples/navigation/routes.svg)
+## 一张框架图要讲清楚哪一步？
 
-左图中，两条路径的前三步完全相同。到了节点 29，贪心导航选择了节点 44，而图中的最短路经过节点 3。
+九位作者，过去有过 15 对合作关系。现在想知道，余下的 21 对中，谁最可能在下一期开始合作？
 
-我们把节点 29 的 8 个邻居都画在右图中。节点 44 离 T 最近，从它出发却至少还要走 4 步。节点 3 稍远，走 3 步就够了。也就是说，信息从节点 29 传到节点 44，虽然在空间上接近了目标，在网络上却仍然离目标有 4 步之遥。
+[![从已有合作网络中取出 A 与 B 的共同合作者，逐一算分，给未合作过的节点对排序，最后用下一期新增边验证](examples/framework/links/A.svg)](https://hhw03.github.io/NetworkFigureAtlas/#studio)
 
-如果只画左图，我们可以知道信息在哪里绕了路。为了进一步了解为什么会绕路，右图把传递者当时知道的空间距离和他并不知道的网络距离放到了一起。
+A 和 B 有三位共同合作者 C、D、E。D 只同两个人合作过，E 却同四个人合作过。按照资源分配指标，D 对这次预测的贡献是 E 的两倍。把三个人的贡献加起来，A 和 B 得到 1/3 + 1/2 + 1/4 ≈ 1.08，在 21 对中排第一。这个数用来排序，不能当作概率。
 
-这是一个[可以重算的合成例子](examples/navigation/)。至于贪心导航在这张网络上平均多走多少步，还需考察其他起点和终点。
+图中前三步只用过去的合作关系。排好序，再打开下一期的记录。新增的四条边中，三条排进了前五，虚线标出漏掉的那一条。这里用一张合成的小网络把计算过程展开，预测能力还需要在真实数据上检验。
 
-## 换一个问题，图也要跟着变
+[换一种排法](https://hhw03.github.io/NetworkFigureAtlas/#studio)　·　[可编辑 SVG](examples/framework/links/A.svg)　·　[矢量 PDF](examples/framework/links/A.pdf)　·　[输入与留出边](examples/framework/links/framework.json)　·　[参考论文、图号和许可](examples/framework/)
 
-比较近邻检索算法时，我们常把召回率和每秒查询数画在一起。下面这组模拟数据中，四种方法谁最快并不难判断。稍难回答的是，随着召回率提高，原来较慢的方法 C 在什么时候超过了 B？
+**换成自己的方法**　把方法段落和下面这句话一起发给 Codex 就可以了。
 
-![两组模拟数据上的吞吐量曲线及各方法相对于 B 的吞吐量差异](examples/recall/recall.svg)
+> 请用 https://github.com/Hhw03/NetworkFigureAtlas 里的 network-figure-atlas，给我附上的方法画一张论文框架图。选一个样本，沿着它从输入走到输出。分支在哪一步合并，哪些数据只用来验证，都请画清楚。给我能修改的 SVG、PDF、Python 源码和图注，列出实际看过的参考图。没有提供的实验结果请留空。
 
-下排画出了各方法相对于 B 的吞吐量变化。代表 C 的三角形第一次出现在零线上方，左图是在召回率为 99.5% 时，右图则要到 99.8%。这只是[给定的十个测量点](examples/recall/)中首次观察到的反超。两条曲线究竟在哪里相交，凭这组数据还不能确定。
+如果方法中有两条分支，可以看[网络结构和节点属性如何合并](https://hhw03.github.io/NetworkFigureAtlas/#studio-model)。如果想解释一个模块有没有用，可以看[怎样安排配对消融](https://hhw03.github.io/NetworkFigureAtlas/#studio-control)。每个例子都可以下载当前版的 Python 文件，改完输入，直接运行就能重画。
 
-我们整理这份图库，起初就是想知道，别人遇到相似的问题时，选了哪几个量，怎样把它们放在一起，又舍去了哪些细节。
+## 预算相同时，哪种方法成功率更高？
 
-## 用自己的数据画图
+[打开「我的 CSV」](https://hhw03.github.io/NetworkFigureAtlas/#studio-data)，点「试用示例数据」。把预算固定在 20，在 red 和 blue 两个数据集之间切换。
 
-可以直接把数据交给 Codex，告诉它你想比较什么。例如，附上一个含有各方法召回率和查询吞吐量的表格，再发给它这样一段话。
+[![同一预算下的成功率与相对基线的差值。右图在预算 20 处只有基线的一次测量，下方没有对应的差值。](examples/paired_budget.svg)](https://hhw03.github.io/NetworkFigureAtlas/#studio-data)
 
-> 请使用 https://github.com/Hhw03/NetworkFigureAtlas 中的 network-figure-atlas，读取我上传的数据。我想知道，召回率超过 99% 后，几种方法的相对表现是否发生了变化。请查找并查看相近的论文图，保留各数据集的差异。给我可编辑的 SVG、PDF、能重画这张图的 Python 代码、图注和参考图出处。
+在 red 上，Local 的成功率是 67%，Base 是 61%，相差 6 个百分点。换到 blue，Base 有记录，Local 在预算 20 下没测。即使把相邻点连起来，也不能把线上的读数当作这次实验的结果。
 
-有喜欢的画法，也可以先到[图库](https://hhw03.github.io/NetworkFigureAtlas/)点一下爱心。打开图卡，可以记下喜欢的地方。选好期刊和配色，再点「复制给 Codex」。粘贴时附上数据就可以了。
+因此，下排只画两种方法都测过的位置。blue 上只有预算 40 能直接比较，此时 Local 反而低了 2 个百分点。这个例子用 [14 行合成数据](examples/paired_budget.csv)，可以逐行核对。[构图程序](skills/network-figure-atlas/scripts/composition.py)会列出共同观测、缺失的目标值，以及差值变号的区间。
 
-写下一篇文章时，点「新论文」给它取个名字。「我的收藏」按原论文归类，同一篇文章的几张图会排在一起，可以查到图号和 DOI。复制提示词或一键取消收藏时，网站都会留下一份[收藏记录](https://hhw03.github.io/NetworkFigureAtlas/#history)。恢复记录会另建收藏夹，已有的选择会保留。
+**换成自己的数据**　选择本地表格，指定横轴、纵轴和分组。不同数据集可以分开看。选好基线，输入想核对的横坐标，即可查看实测值和差值。网页预览支持带列名的 UTF-8 CSV，最多 5,000 行、2 MB。较大的数据可以交给本地程序处理。
 
-收藏只保存在当前浏览器。换设备或换网址时，在「我的收藏」中导出当前论文的 JSON，在新页面导入即可。作图数据直接交给 Codex，无需上传到图库。
+## 把喜欢的画法带到下一张图
 
-## 从论文中能学到什么
+在[三版试画](https://hhw03.github.io/NetworkFigureAtlas/#studio)中点小图切换布局。选好后点「用这版复制」，把提示词和材料一起交给 Codex。也可以先去[论文图库](https://hhw03.github.io/NetworkFigureAtlas/)点爱心，写下喜欢的细节，再选[期刊画法](https://hhw03.github.io/NetworkFigureAtlas/#styles)和[配色](https://hhw03.github.io/NetworkFigureAtlas/#colours)。
 
-[Communications Physics 的几个例子](https://arxiv.org/pdf/2603.22089v2#page=4)中，有的作者保留完整的参数范围，再放大临界区。读者既能看出不同规模网络在局部的差异，也能判断这个局部占整个参数范围的多大一段。[IEEE TKDE 的一个例子](https://arxiv.org/pdf/2106.09876v2#page=11)则把不同数据集并排放置。同一方法在各个数据集上是否都占优，可以逐一比较。
-
-配色也取决于所问的问题。第一张图中，我们只关心两条路在哪里分开，大部分边用浅灰色就够了。第二张图要反复辨认同一算法，因此各面板都沿用相同的颜色和点形。把图印成黑白，仍能循着方块和三角形找到 B 和 C。
-
-目前可以直接浏览 [5,377 张图](https://hhw03.github.io/NetworkFigureAtlas/)，来自 1,307 篇论文。[这次新选的 261 张](https://hhw03.github.io/NetworkFigureAtlas/#recent)中，有几组图回答了前面提到的问题。比如在 [PVLDB 的这个例子](https://hhw03.github.io/NetworkFigureAtlas/#VLDB042)中，两种搜索从同一个点出发，走过的路径和最后找到的点有什么不同？再看[同一召回率下的吞吐量](https://hhw03.github.io/NetworkFigureAtlas/#VLDB041)，就能从一次搜索转到许多次查询的统计结果。
-
-按来源浏览　[Nature Communications](https://hhw03.github.io/NetworkFigureAtlas/#venue=Nature%20Communications)　[Communications Physics](https://hhw03.github.io/NetworkFigureAtlas/#venue=Communications%20Physics)　[PRL](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRL)　[PRE](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRE)　[PNAS](https://hhw03.github.io/NetworkFigureAtlas/#venue=PNAS)　[IEEE TKDE](https://hhw03.github.io/NetworkFigureAtlas/#venue=TKDE)　[IEEE TPAMI](https://hhw03.github.io/NetworkFigureAtlas/#venue=TPAMI)　[KDD](https://hhw03.github.io/NetworkFigureAtlas/#venue=KDD)　[PVLDB](https://hhw03.github.io/NetworkFigureAtlas/#venue=VLDB)
-
-完整索引保留了 1,322 篇论文的 5,461 条图源。为了避免一篇文章的图太多而左右统计，图幅、着色范围和色相都先按论文汇总。我们还从 16 种来源选取 42 个实例，写下了[读图笔记](skills/network-figure-atlas/references/reading.json)。有些论文展示的是作者稿，图号、字体和排版可能与出版稿有所不同。投稿时仍须查阅期刊说明。
-
-[统计方法与读图建议](skills/network-figure-atlas/references/figure-design.md)　·　[七种用途的配色](skills/network-figure-atlas/references/palettes.json)　·　[来源与许可](skills/network-figure-atlas/references/provenance.md)
+- 同一份输入只记一次选择。改选会覆盖原选择，点「选择记录」可撤销。框架图和曲线分别记录，下一次同类图优先采用这篇论文里选得最多的布局，票数相同时看最近一次。
+- 写另一篇文章时，点「新论文」。收藏按原论文归类，能查到图号和 DOI。复制提示词或一键取消收藏前的选择可以从[收藏记录](https://hhw03.github.io/NetworkFigureAtlas/#history)恢复。
+- 本地 CSV 在浏览器中读取。复制时可以带上列名、基线名、指定的横坐标和布局，数据文件需另附。偏好保存在当前浏览器，换设备时在「偏好」里导出、导入 JSON。
 
 ## 在本地重画
 
-下载仓库后，在根目录运行以下命令。需要 Python 3.10 或以上版本。安装脚本只复制本项目的绘图工具，遇到同名目录会保留原有安装。
+下载完整仓库后，在根目录运行。需要 Python 3.10 或以上版本。每次作图使用一个新目录。
 
 ```bash
 python -m pip install -r skills/network-figure-atlas/scripts/requirements.txt
-python install.py --project .
-python skills/network-figure-atlas/scripts/atlas.py doctor
-python examples/navigation/routes.py
-python examples/recall/recall.py
+python skills/network-figure-atlas/scripts/atlas.py compose --example links --venue KDD --out outputs/links
+python skills/network-figure-atlas/scripts/atlas.py compose "在相同预算下比较成功率" --csv examples/paired_budget.csv --x work --y success --group algorithm --facet corpus --baseline Base --at 20 --out outputs/budget
 ```
 
-如果只想选图或试用模板，可以直接运行下面的命令。`auto` 根据表头和题目生成初稿。遇到 `needs_mapping` 时，需要根据各列的实际含义转换数据。正文中的两幅图在初稿上又作了调整，完整代码见[导航](examples/navigation/routes.py)和[检索](examples/recall/recall.py)。
+先打开 `outputs/links/compare.html` 看三版。修改方法时，可以从[双分支模型](examples/framework/model/framework.json)或[消融设计](examples/framework/control/framework.json)另存一份 JSON，改好后用 `--spec method.json` 替换 `--example links`。只想检查输入和作图思路时，把 `compose` 换成 `plan`。
+
+| 想做什么 | 在输出目录中看哪里 |
+| --- | --- |
+| 核对样本、比较基线和缺测 | `plan.md` 和 `plan.json` |
+| 看同一份输入的不同排法 | `compare.html`，选好可以导出偏好，下次作图加 `--preferences FigureAtlas_Preferences.json` |
+| 改图或重画 | 例如 `B/figure.svg`，在输出目录中运行 `python replay.py B` |
+| 检查印刷效果 | `B/proof.png` 和 `B/proof.json`，按实际栏宽看彩色、灰度和自动提示，图中文字与科学含义仍需人工核对 |
+
+三版比较支持框架图、曲线、配对数据、矩阵和理论对照。其他任务可以用 `auto` 匹配原有的 100 个模板，也可以用 `render` 指定模板。[构图与字段说明](skills/network-figure-atlas/references/compose.md)列出了各类输入的要求。九种期刊和会议的预设用于试排，投稿前仍须核对出版方的要求。
+
+<details>
+<summary>安装到项目、查找原图、检查运行环境</summary>
 
 ```bash
-python skills/network-figure-atlas/scripts/atlas.py style "Communications Physics"
+python install.py --project .
+python skills/network-figure-atlas/scripts/atlas.py doctor
+python skills/network-figure-atlas/scripts/atlas.py style TKDE
 python skills/network-figure-atlas/scripts/atlas.py palette --tag 折线图
-python skills/network-figure-atlas/scripts/atlas.py search "贪心导航 成本约束" --limit 5 --fetch --out outputs/refs
-python skills/network-figure-atlas/scripts/atlas.py auto "导航路径" --csv examples/navigation/T21.csv --venue PRL --out outputs/nav
-python skills/network-figure-atlas/scripts/proof.py outputs/nav/plot/T21.pdf --mm 170 --out outputs/review
+python skills/network-figure-atlas/scripts/atlas.py search --id NC007 KDD012 TKDE010 --fetch --out outputs/refs
+python tools/test_composition.py
 ```
 
-去掉 `--fetch` 可以离线查题录。联网取图后，可在 `review.html` 中看候选图，在 `matches.json` 中核对取图结果。`references.bib` 按 DOI 合并。最后一条命令把图按 170 毫米宽排成彩色和灰度两版，实际使用时请换成所需栏宽。
+安装脚本把绘图工具复制到本项目的 `.agents/skills`，遇到同名目录会保留已有安装。去掉 `--fetch` 可以离线查题录。联网取图后，在 `review.html` 中读图，在 `matches.json` 中核对取图结果。`references.bib` 按 DOI 合并。
+
+</details>
+
+## 论文图库
+
+目前收录 1,322 篇论文的 5,461 条图源，其中 1,307 篇的 [5,377 张图可以直接预览](https://hhw03.github.io/NetworkFigureAtlas/)。我们先按论文汇总图幅和用色，尽量减少单篇文章图数过多带来的影响。另从 16 种来源选了 42 个例子，写成[读图笔记](skills/network-figure-atlas/references/reading.json)。
+
+按来源浏览　[Nature Communications](https://hhw03.github.io/NetworkFigureAtlas/#venue=Nature%20Communications)　[Communications Physics](https://hhw03.github.io/NetworkFigureAtlas/#venue=Communications%20Physics)　[PRL](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRL)　[PRE](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRE)　[PNAS](https://hhw03.github.io/NetworkFigureAtlas/#venue=PNAS)　[IEEE TKDE](https://hhw03.github.io/NetworkFigureAtlas/#venue=TKDE)　[IEEE TPAMI](https://hhw03.github.io/NetworkFigureAtlas/#venue=TPAMI)　[KDD](https://hhw03.github.io/NetworkFigureAtlas/#venue=KDD)　[PVLDB](https://hhw03.github.io/NetworkFigureAtlas/#venue=VLDB)
+
+[统计方法与读图建议](skills/network-figure-atlas/references/figure-design.md)　·　[七种用途的配色](skills/network-figure-atlas/references/palettes.json)　·　[来源与许可](skills/network-figure-atlas/references/provenance.md)
 
 ## 图源和致谢
 

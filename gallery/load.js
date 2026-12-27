@@ -2,7 +2,7 @@
 if (location.protocol === 'file:') location.replace('offline.html');
 const libraryPath='skills/network-figure-atlas/';
 const DATA=[], BIB=Object.create(null);
-const release='1.2.0';
+const release='1.3.0',catalogRelease='1.2.0';
 const priority=['TKDE004','PRL026','PNAS002','VLDB042','NC014','PRE059','TPAMI029','CP033','KDD041','PMC13461965F4','TKDE027','PRL005',
  'VLDB041','CP002','PRE030','TKDE045','NC009','PRL070','TPAMI040','KDD032','PNAS029','CP025','PRL023','VLDB028'];
 let catalog;
@@ -17,7 +17,7 @@ async function indexRows(key,n){
 }
 async function boot(){
  catalog=JSON.parse(await loadText(libraryPath+'references/catalog.json'));
- if(catalog.version!==release)throw Error('Mismatched gallery release');
+ if(catalog.version!==catalogRelease)throw Error('Mismatched gallery release');
  const [a,b]=await Promise.all([indexRows('papers',catalog.papersParts),indexRows('figures',catalog.figuresParts)]);
  const papers=new Map(a.map(r=>[r.key,r]));
  for (const p of a) BIB[p.key]=p.bib;

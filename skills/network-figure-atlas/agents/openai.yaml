@@ -1,8 +1,7 @@
 interface:
   display_name: 复杂网络绘图 Atlas
-  short_description: 从复杂网络论文中选图，对照原图，用 100 个 Python 模板和自己的数据出图
-  default_prompt: 使用 $network-figure-atlas 找出适合展示网络导航与标度规律的论文图，列出图号、DOI 和许可，再按我的偏好用
-    Python 作图。
+  short_description: 从研究问题安排子图，绘制方法框架，比较同一数据的三种构图并检查印刷效果
+  default_prompt: 用 $network-figure-atlas 读取我的研究问题和数据，选取可核实的论文图作参考，按偏好绘制并审查三版构图。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

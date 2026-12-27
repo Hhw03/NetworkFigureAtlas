@@ -1,0 +1,15 @@
+corpus,algorithm,work,success
+red,Base,10,0.47
+red,Base,20,0.61
+red,Base,30,0.71
+red,Base,50,0.8
+red,Local,10,0.32
+red,Local,20,0.67
+red,Local,40,0.75
+red,Local,50,0.83
+blue,Base,20,0.6
+blue,Base,40,0.72
+blue,Base,80,0.83
+blue,Local,10,0.5
+blue,Local,40,0.7
+blue,Local,60,0.78

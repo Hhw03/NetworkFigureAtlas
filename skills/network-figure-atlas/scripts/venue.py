@@ -63,6 +63,12 @@ def show(args):
     key=resolve(args.venue)
     if not key: raise SystemExit("Example: atlas.py style TKDE")
     d=profiles(rows)[key]
+    from composition import POLICY
+    cfg=POLICY['venues'].get(key)
+    if cfg:
+        d['composition']=cfg
+        print("三版首选",cfg["first"],"· 版式起点",cfg["width_mm"],"mm ·",cfg['font'],*cfg['colours'])
+        print(cfg['notes'])
     print(key,d["focus"],"·",d["papers"],"篇",d["figures"],"图")
     print("图幅宽高比",d["width_height"],"· 着色像素占比",d["chroma_pct"],"%（按论文取中位数，非投稿要求）")
     for v,b in d["versions"].items(): print(v,b["papers"],"篇",b["figures"],"图")

@@ -1,0 +1,88 @@
+{
+  "title": "Which collaborations form next?",
+  "kind": "links",
+  "stages": [
+    [
+      "graph",
+      "Past collaborations",
+      "9 authors, 15 links"
+    ],
+    [
+      "neighbors",
+      "Shared collaborators",
+      "Contributions to A–B"
+    ],
+    [
+      "ranking",
+      "Rank unseen pairs",
+      "Top 5 of 21 candidates"
+    ],
+    [
+      "future",
+      "Check future links",
+      "Holdout only"
+    ]
+  ],
+  "positions": {
+    "A": [
+      -11,
+      0
+    ],
+    "B": [
+      11,
+      0
+    ],
+    "C": [
+      0,
+      8
+    ],
+    "D": [
+      0,
+      0
+    ],
+    "E": [
+      0,
+      -8
+    ],
+    "F": [
+      -11,
+      -13
+    ],
+    "G": [
+      11,
+      -13
+    ],
+    "H": [
+      -11,
+      13
+    ],
+    "I": [
+      11,
+      13
+    ]
+  },
+  "train": [
+    "AC",
+    "AD",
+    "AE",
+    "BC",
+    "BD",
+    "BE",
+    "EF",
+    "EG",
+    "AF",
+    "BG",
+    "AH",
+    "BI",
+    "FG",
+    "HI",
+    "CH"
+  ],
+  "test": [
+    "AB",
+    "AG",
+    "CI",
+    "DI"
+  ],
+  "pair": "AB"
+}

@@ -1,0 +1,26 @@
+{
+  "title": "How does a two-branch graph model make a prediction?",
+  "kind": "schematic",
+  "stages": [
+    [
+      "features",
+      "Graph and features",
+      "Same node order"
+    ],
+    [
+      "encode",
+      "Parallel encoders",
+      "Structure and attributes"
+    ],
+    [
+      "fuse",
+      "Feature fusion",
+      "Concatenate by node"
+    ],
+    [
+      "predict",
+      "Link decoder",
+      "Score unseen pairs"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Does a component help on the same test cases?",
+  "kind": "schematic",
+  "stages": [
+    [
+      "split",
+      "Split the data",
+      "Keep test cases apart"
+    ],
+    [
+      "compare",
+      "Fit two models",
+      "Same training set"
+    ],
+    [
+      "test",
+      "Score both arms",
+      "Same held-out cases"
+    ],
+    [
+      "paired",
+      "Compare in pairs",
+      "One difference per run"
+    ]
+  ]
+}
