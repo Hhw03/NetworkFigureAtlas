@@ -37,7 +37,7 @@ async function boot(){
  }
  all.sort((x,y)=>(first.get(x.id)??Infinity)-(first.get(y.id)??Infinity));
  DATA.push(...all,...templates.map(t=>({...t,file:t.id+'.py'})));
- const script=document.createElement('script');script.src='gallery/atlas.js?v='+release;script.onerror=showRetry;document.body.appendChild(script)
+ const script=document.createElement('script');script.src='gallery/atlas.js?v='+release+'.1';script.onerror=showRetry;document.body.appendChild(script)
 }
 function showRetry(){
  const box=document.querySelector('#list');

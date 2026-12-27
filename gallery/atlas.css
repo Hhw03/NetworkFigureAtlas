@@ -115,3 +115,107 @@ footer{flex-wrap:wrap}.sub{line-height:1.6}#status{flex-wrap:wrap}.small-fig{fon
 @media(max-width:770px){#shelf{gap:10px 14px;margin:0 0 14px}#shelf #seeLog{margin-left:0}#shelf select{max-width:42vw}.tools button{font-size:13px}#list{gap:12px}#popup .field input{font-size:16px}.intro{padding:16px 0 15px}.search{margin-top:11px}#topics{padding-bottom:4px}.head{gap:0}.palette{grid-template-columns:74px 1fr}nav{justify-content:space-between}.paperGroup h3 a{font-size:18px}}
 @media(max-width:490px){#list{grid-template-columns:1fr}.sub{font-size:13px}#brand img{display:none}#shelf{gap:9px 13px}#shelf button{font-size:13px}#nlikes{padding:1px 5px}#shelf select{max-width:41vw}.tools .primary{min-width:0;padding:8px 12px}.head #brand span{font-size:17px}nav{gap:8px;margin:0}.filterbar{gap:8px}.tools{gap:9px}.tools #editPrompt{font-size:13px}#list.large{grid-template-columns:1fr}.intro h1{font-size:24px}}
 @media(max-width:360px){.head #brand span{font-size:15px}.tools .primary{font-size:12px;padding:6px 9px}nav button{font-size:12px}.choices select{padding-left:8px;padding-right:24px;max-width:39vw}#shelf select{max-width:40vw}}
+
+/* Sort within the visible collection. Compact labels retain the full native option names. */
+#sort select{width:114px}
+#sort:not([data-order=""]) select{width:154px}
+.tools #help{display:inline-flex;gap:5px;white-space:nowrap;min-height:38px;border-radius:22px;padding:0 8px;color:var(--blue)}
+.tools #help:hover{background:#edf5ff}
+.tools #help svg{height:17px;width:17px}
+@media(max-width:1240px) and (min-width:771px){
+ .head{gap:14px}.head nav{gap:12px}.tools{gap:7px}.tools #help{padding:0 4px}
+ .tools .linkRepo{display:none}.filterbar{gap:12px}.filterbar .choices{width:100%}.choices #layout{margin-left:auto}
+}
+@media(max-width:1010px) and (min-width:771px){
+ .head #brand span{font-size:20px}.tools #export{display:none}.head #brand{gap:5px}
+ .head #brand img{width:26px;height:26px}.head nav{gap:11px}.head nav button{font-size:13px}
+ .tools .primary{font-size:13px;padding-inline:12px;min-width:0}.tools #help i{display:none}.tools #help{font-size:13px}
+}
+@media(max-width:875px) and (min-width:771px){
+ .head #brand span{font-size:18px}.head #brand img{display:none}
+ .head nav{gap:9px}.head{gap:8px}.tools{gap:5px}
+}
+@media(max-width:770px){
+ .tools #help{padding:0 3px;min-height:36px}
+ .tools #export{display:none}
+ .head nav{overflow-x:auto;scrollbar-width:none}
+ .head nav button{flex-shrink:0}
+}
+@media(max-width:560px){
+ .tools #help i{display:none}.head .tools{gap:8px}
+ .filterbar .choices{flex-wrap:nowrap;gap:6px}
+ .choices>div:not(:empty){flex:1 1 0;min-width:0}
+ .choices .choose select{width:100%!important;max-width:none;padding:0 23px 0 10px;font-size:13px}
+ .choices .choose i{right:6px}
+ #sort .choose:after{content:attr(data-short);position:absolute;left:10px;font-size:13px;pointer-events:none;white-space:nowrap;overflow:hidden;max-width:calc(100% - 28px);top:50%;transform:translateY(-50%)}
+ #sort:not([data-order=""]) .choose:after{color:var(--blue)}
+ .choices #orderBy{color:transparent}.choices #orderBy option{color:var(--ink)}
+}
+@media(max-width:410px){
+ .head .tools{gap:6px}.tools #help,.tools #editPrompt{font-size:12px;padding-inline:1px}
+ .tools .primary{font-size:12px;padding-inline:10px}
+ .choices .choose select{padding-left:7px;padding-right:20px;font-size:12px}
+ #sort .choose:after{font-size:12px;left:7px;max-width:calc(100% - 22px)}
+ .choices .choose i{right:4px}
+}
+@media(max-width:355px){
+ .head .tools{gap:4px}.tools .primary{padding-inline:7px}
+ .filterbar .choices{gap:3px}.choices .choose select{padding-right:16px;padding-left:6px}
+ .choices .choose svg{width:12px}.head nav{gap:6px}.head nav button{font-size:12px}
+}
+/* Guide pages share the site's dialog, focus trap and Escape handling. */
+#popup:has(.atlas-guide),#popup:has(.guide-detail){
+ width:590px;max-width:calc(100vw - 28px);max-height:92dvh;
+ padding:26px 32px 12px;border-radius:28px;overscroll-behavior:contain
+}
+#popup:has(.atlas-guide,.guide-detail) .line h2{font-size:24px;font-weight:600;letter-spacing:-.5px}
+#popup:has(.atlas-guide,.guide-detail) #popx{border-radius:50%;margin-right:-5px}
+.guide-switch{display:flex;padding:4px;gap:4px;margin:19px 0 10px;background:#f1f4f9;border-radius:24px}
+.guide-switch button{flex:1;border-radius:22px;height:37px;font-size:14px;color:#414950;white-space:nowrap}
+.guide-switch button:hover{color:var(--blue)}
+.guide-switch [aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #122c6216;color:#094fbf;font-weight:600}
+.atlas-guide ol{padding:0;list-style:none;margin:4px 0 13px}
+.atlas-guide li{display:grid;grid-template-columns:30px 1fr 139px;align-items:center;gap:14px;padding:15px 0;position:relative}
+.atlas-guide li+li{border-top:1px solid #eaeef4}
+.guide-num{display:grid;place-items:center;font:600 15px/1 Arial;color:#0b57d0;background:#eaf2ff;border-radius:50%;width:30px;height:30px}
+.atlas-guide h3,.guide-detail h3{font-size:17px;font-weight:600;line-height:1.45;color:#1e2229;margin:0}
+#popup .atlas-guide p,#popup .guide-detail p{font-size:14px;line-height:1.65;color:#515962;margin:5px 0 0;text-wrap:pretty}
+.atlas-guide .guide-picture{width:100%;height:auto;background:#f4f8fe;border-radius:14px}
+.guide-actions,.guide-tail{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-actions{justify-content:flex-end;flex-wrap:wrap}
+.guide-actions button{min-height:44px;padding:0 21px;font-weight:550;font-size:15px;border-radius:25px;gap:4px}
+.guide-actions .primary{color:white;background:#0b57d0}
+.guide-actions .primary:hover{background:#0746ac}
+.guide-actions .primary:only-child{width:100%}
+.guide-actions .primary svg{width:17px;height:17px}
+.guide-soft{color:#0b57d0;background:#eff5ff}
+.guide-soft:hover{background:#e3edff}
+#guideStatus:not(:empty){padding:9px 0 0;text-align:center;color:var(--blue);font-size:14px}
+.guide-tail{margin:20px 0 0;border-top:1px solid #e1e6ed;padding-top:5px}
+.guide-tail button{color:#52606c;gap:2px;font-size:13px;min-height:39px}
+.guide-tail button:hover,.guide-detail a{color:var(--blue)}
+.guide-tail svg,.guide-detail svg{height:15px;width:15px}
+.guide-detail section{padding:18px 0;border-bottom:1px solid var(--line)}
+.guide-detail a{display:inline;font-size:inherit}.guide-detail a svg{display:inline;margin-left:4px;vertical-align:middle}
+.guide-detail .guide-actions{justify-content:space-between;margin:20px 0 12px}
+.guide-detail kbd{display:inline-block;font-size:13px}
+@media(max-width:545px){
+ #popup:has(.atlas-guide),#popup:has(.guide-detail){border-radius:22px;padding:19px 19px 9px;max-width:calc(100vw - 20px);max-height:94dvh}
+ #popup:has(.atlas-guide,.guide-detail) .line h2{font-size:21px}
+ .guide-switch{margin:12px 0 4px}.guide-switch button{font-size:13px}
+ .atlas-guide li{grid-template-columns:24px 1fr minmax(70px,24%);column-gap:9px;padding:15px 0}
+ .guide-num{width:24px;height:24px;font-size:13px}
+ .atlas-guide h3,.guide-detail h3{font-size:15px}
+ #popup .atlas-guide p,#popup .guide-detail p{font-size:13px;line-height:1.65}
+ .atlas-guide .guide-picture{border-radius:9px}
+ .guide-tail{margin-top:14px;gap:6px}.guide-tail button{font-size:12px}
+ .guide-actions{justify-content:space-between;gap:6px}
+ .guide-actions button{font-size:14px;padding:0 13px}
+}
+@media(max-width:375px){
+ .atlas-guide li{grid-template-columns:22px 1fr 65px;gap:7px}
+ .atlas-guide li>div{display:contents}.atlas-guide li p{grid-column:2/4;grid-row:2}
+ #popup .atlas-guide li p{margin:0}.atlas-guide .guide-picture{grid-column:3;grid-row:1}
+ .guide-actions button{padding:0 10px;font-size:13px}
+ .guide-switch button{font-size:12px}.guide-tail button{font-size:12px}
+}

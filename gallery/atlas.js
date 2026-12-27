@@ -298,6 +298,54 @@ function changeVote(id,v){
   const b=$('[data-like="'+id+'"]');b.classList.toggle('chosen',!active);b.setAttribute('aria-pressed',!active); b.title=active?'喜欢':'取消喜欢';b.closest('article').querySelector('.rejected')?.remove()
 }
 function select(opt,def,val,id){return '<label class="choose"><select aria-label="'+def+'" id="'+id+'" class="'+(val?'active':'')+'"><option value="">'+def+'</option>'+opt.map(([v,name])=>'<option value="'+esc(v)+'" '+(v===val?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select><i>'+ic('down')+'</i></label>'}
+
+// Sort the full filtered set before paging. The original index stays in editorial order.
+const orderChoices = [
+  ['newest','年份从新到旧'], ['oldest','年份从旧到新'],
+  ['venue','期刊 / 会议 A–Z'], ['venue-desc','期刊 / 会议 Z–A'], ['cited','论文被引从高到低']
+];
+const orderKey = 'figure-atlas.gallery-order.v1';
+const collator = new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+let orderBy='';
+try {
+ const saved=sessionStorage.getItem(orderKey);
+ if(orderChoices.some(([k])=>k===saved))orderBy=saved;
+} catch {}
+function orderResults(list){
+ if(!orderBy)return;
+ const byName=orderBy==='venue'||orderBy==='venue-desc';
+ const compareNumber=(a,b,direction)=>{
+  const known=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x));
+  return known(a)&&known(b)?direction*(Number(a)-Number(b)):Number(known(b))-Number(known(a));
+ };
+ list.sort((a,b)=>{
+  const venueDiff=collator.compare(label(a.venue),label(b.venue));
+  if(byName&&venueDiff)return orderBy==='venue'?venueDiff:-venueDiff;
+  const citations=orderBy==='cited'?compareNumber(a.cites,b.cites,-1):0;
+  return citations || compareNumber(a.year,b.year,orderBy==='oldest'?1:-1) || venueDiff ||
+    collator.compare(a.paper,b.paper) || collator.compare(a.key,b.key) ||
+    collator.compare(a.fig,b.fig) || collator.compare(a.id,b.id);
+ });
+}
+function sortControl(){
+ const box=$('#sort');if(!box)return;
+ box.innerHTML=tab==='gallery'?select(orderChoices,'默认排序',orderBy,'orderBy'):'';
+ const input=$('#orderBy');if(!input)return;
+ input.setAttribute('aria-label','图片排序');
+ const sync=()=>{
+  input.classList.toggle('active',!!orderBy);
+  input.title=input.selectedOptions[0].textContent;
+  box.dataset.order=orderBy;
+  box.querySelector('.choose').dataset.short={'':'默认排序',newest:'新到旧',oldest:'旧到新',venue:'期刊 A–Z','venue-desc':'期刊 Z–A',cited:'被引量'}[orderBy];
+ };
+ input.onchange=()=>{
+  orderBy=input.value;
+  try{sessionStorage.setItem(orderKey,orderBy)}catch{}
+  sync();filter();
+ };
+ sync();
+}
+
 function bar(){
   shelf();
   document.body.classList.toggle('studying',tab==='studio');
@@ -311,6 +359,7 @@ function bar(){
   $('#topics').innerHTML=Object.keys(topics).filter(k=>!temp||k==='全部'||DATA.some(r=>r.file&&match(r,k))).map(k=>'<button class="'+(k===topic?'on':'')+'" data-topic="'+k+'">'+k+'</button>').join('');
   $('#source').innerHTML=temp?'':select(sources.map(v=>[v,label(v)+'  ('+((fav?likedCounts:countsByVenue)[v]||0)+')']),'全部来源',venue,'sourceVal');
   $('#pick').innerHTML=fav?'':select([...(temp?[]:[...(stats.recent?[['recent','本次新增 '+stats.recent]]:[]),['manual','人工精选 '+stats.manual],['auto','扩展图选 '+(stats.total-stats.manual)]]),['new','未选择'],['like','喜欢'],['reject','不喜欢'],['note','已写备注']],'偏好筛选',pick,'pickVal');
+  sortControl();
   function fit(){let s=$('#sourceVal');if(s){s.style.width=venue?'auto':'108px'}}
   fit();
   if($('#sourceVal'))$('#sourceVal').onchange=e=>{venue=e.target.value;e.target.classList.toggle('active',!!venue);fit();saveFilter();filter()};
@@ -333,7 +382,11 @@ function saveFilter(){
  history.replaceState(null,'',location.pathname+location.search+galleryHash())
 }
 function filter(){limit=24;draw()}
-function metadata(r){return '<div class="meta"><span class="name">'+esc(label(r.venue))+'</span><em>·</em><span>'+(r.file?'合成示例':r.year)+'</span><em>·</em><span>'+(r.file?r.id:'Fig. '+esc(r.fig))+'</span></div>'}
+function metadata(r){
+ const cites=tab==='gallery'&&orderBy==='cited'&&Number.isFinite(r.cites)?
+   '<em>·</em><span class="item-cites">被引 '+numbers(r.cites)+'</span>':'';
+ return '<div class="meta"><span class="name" title="'+esc(label(r.venue))+'">'+esc(label(r.venue))+'</span><em>·</em><span>'+(r.file?'合成示例':r.year)+'</span><em>·</em><span>'+(r.file?r.id:'Fig. '+esc(r.fig))+'</span>'+cites+'</div>';
+}
 function card(r,i){
  let v=get(r.id).vote,yes=v==='like',title=esc(r.title);
  return '<article class="card"><button class="preview" data-open="'+i+'" aria-label="放大 '+title+'">'+thumb(r,i)
@@ -359,11 +412,17 @@ function draw(){
  const links=fav?matches.filter(r=>!hasPreview(r)):[];
  const broken=matches.some(r=>failedImages.has(r.id));
  results=matches.filter(hasPreview);
+ if(tab==='gallery')orderResults(results);
  const state=!!(pick||term||venue||topic!=='全部');
  $('#status').innerHTML=state||fav?'<span>'+(results.length+links.length)+' 项</span>'+(state?'<button id="reset">清除筛选</button>':'')+(fav?'<button id="manage">导出与导入</button>':''):'';
  if(links.length){
   $('#status').innerHTML+='<button id="savedLinks">原文链接 ('+links.length+')</button>';
   $('#savedLinks').onclick=()=>savedSources(links)
+ }
+ if(tab==='gallery'&&orderBy==='cited'){
+  const asOf=document.createElement('span');
+  asOf.textContent='按论文被引量排序 · Crossref 记录于 2026 年 12 月 26 日';
+  $('#status').append(asOf);
  }
  if($('#reset'))$('#reset').onclick=()=>{reset(tab);saveFilter()};if($('#manage'))$('#manage').onclick=exportDialog;
  if(fav)results=sourceGroups(results).flat();
@@ -457,7 +516,108 @@ $('#upload').onchange=async e=>{
  persist();pop.close();bar();draw();notify('已导入 '+n+' 条偏好')
  }catch{pop.close();notify('请选择从本图库导出的偏好 JSON')}e.target.value=''
 };
-$('#help').onclick=$('#credit').onclick=()=>popup('关于这份图选','<p class="small">在「三版试画」中，选框架图或打开本地 CSV，点「用这版复制」。也可以在图库中选好图卡，再点「复制给 Codex」，将提示词与数据交给 Codex。没有选择时可让它自动选图。「提示词」中可选填主题与文件名。</p><p class="small">首批精选 200 张，随后按主题、图注、许可和图像质量筛入 5,000 张。本次从 82 篇论文中另选 261 张，在「偏好筛选」中点「本次新增」即可查看。自动标签仅用于检索。图号与 PDF 页码或原图锚点按展示版本记录，年份以论文引用信息为主，部分论文的在线年与卷期年不同。</p><p class="small">点击图片放大，按左右方向键换图，按 L 喜欢、X 不喜欢、Esc 关闭。点击爱心可取消喜欢，筛选「不喜欢」可重新查看。</p><p class="small">图稿版权归原权利人。公开站从原站按需加载可预览图片。图库只展示有图片的条目。只有 PDF 定位、以文字为主或内容重复的条目，留在完整索引中供查证。作者稿的图号和版式可能与正式论文不同。每张图均可复制图源和下载对应论文的 BibTeX。记录的许可来自稿件或论文，转载前还需核对图注与第三方素材。模板均为独立编写，使用合成示例。</p><p class="small">2026-12-26 读取的 Crossref 记录按 DOI 去重统计。索引时间各异，被引数按论文计，不能解读为某张图被使用的次数。</p><div class="links">'+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')+external('https://www.crossref.org/services/cited-by/','Crossref')+'</div><div class="actions"><button class="primary" onclick="exportDialog()">图源与引用下载</button></div>');
+
+// Small drawings from the public karate-club example. Both views use the same 78 ties.
+function guidePicture(type){
+ const graph='<g stroke="#161a1f" stroke-width=".52" fill="none"><path d="M31.2 27.4L38 36.8M31.2 27.4L47.5 27.6M31.2 27.4L35.6 23.4M31.2 27.4L19.1 25.1M31.2 27.4L14.4 20.8M31.2 27.4L13.8 26.5M31.2 27.4L35.5 31M31.2 27.4L48.5 32.2M31.2 27.4L19.7 18M31.2 27.4L18.8 37.7M31.2 27.4L28.6 15.5M31.2 27.4L41.4 31.7M31.2 27.4L30.3 43M31.2 27.4L42.6 24.2M31.2 27.4L27.2 38.7M31.2 27.4L51.6 16.9M38 36.8L47.5 27.6M38 36.8L35.6 23.4M38 36.8L35.5 31M38 36.8L41.4 31.7M38 36.8L30.3 43M38 36.8L42.6 24.2M38 36.8L27.2 38.7M38 36.8L51.5 37.1M47.5 27.6L35.6 23.4M47.5 27.6L35.5 31M47.5 27.6L48.5 32.2M47.5 27.6L55.2 40.2M47.5 27.6L41.4 31.7M47.5 27.6L56.7 15.5M47.5 27.6L53.2 22.7M47.5 27.6L62.5 31.7M35.6 23.4L35.5 31M35.6 23.4L28.6 15.5M35.6 23.4L41.4 31.7M19.1 25.1L13.8 26.5M19.1 25.1L19.7 18M14.4 20.8L13.8 26.5M14.4 20.8L19.7 18M14.4 20.8L4 21.7M13.8 26.5L4 21.7M48.5 32.2L51.5 37.1M48.5 32.2L62.5 31.7M48.5 32.2L57.9 27.9M55.2 40.2L57.9 27.9M41.4 31.7L57.9 27.9M72.2 35.3L62.5 31.7M72.2 35.3L57.9 27.9M67.3 40.3L62.5 31.7M67.3 40.3L57.9 27.9M63.3 42.4L62.5 31.7M63.3 42.4L57.9 27.9M42.6 24.2L57.9 27.9M69 31.8L62.5 31.7M69 31.8L57.9 27.9M71.6 27.7L62.5 31.7M71.6 27.7L57.9 27.9M63 15.8L55.1 4M63 15.8L56.7 15.5M63 15.8L68.3 21M63 15.8L62.5 31.7M63 15.8L57.9 27.9M59.5 4.3L55.1 4M59.5 4.3L56.7 15.5M59.5 4.3L51.6 16.9M55.1 4L51.6 16.9M74 20.1L68.3 21M74 20.1L57.9 27.9M56.7 15.5L57.9 27.9M53.2 22.7L51.6 16.9M53.2 22.7L57.9 27.9M68.3 21L62.5 31.7M68.3 21L57.9 27.9M51.5 37.1L62.5 31.7M51.5 37.1L57.9 27.9M51.6 16.9L62.5 31.7M51.6 16.9L57.9 27.9M62.5 31.7L57.9 27.9"/></g><path stroke="#146bb0" d="M31.2 27.4h.01M47.5 27.6h.01M38 36.8h.01M35.6 23.4h.01M48.5 32.2h.01M41.4 31.7h.01M14.4 20.8h.01M13.8 26.5h.01M35.5 31h.01M19.1 25.1h.01M19.7 18h.01M42.6 24.2h.01M28.6 15.5h.01M4 21.7h.01M30.3 43h.01M27.2 38.7h.01M18.8 37.7h.01" stroke-width="3.3" stroke-linecap="round"/><path stroke="#cb422e" d="M57.9 27.9h.01M62.5 31.7h.01M51.6 16.9h.01M63 15.8h.01M56.7 15.5h.01M68.3 21h.01M51.5 37.1h.01M59.5 4.3h.01M55.1 4h.01M53.2 22.7h.01M55.2 40.2h.01M72.2 35.3h.01M67.3 40.3h.01M63.3 42.4h.01M69 31.8h.01M71.6 27.7h.01M74 20.1h.01" stroke-width="3.3" stroke-linecap="round"/>';
+ const matrix='<path stroke="#6e7785" stroke-width=".6" fill="none" d="M0 0h34v34H0zM0 17h34M17 0v34"/><path stroke="#146bb0" stroke-width="1" d="M0 2.5h1M2 0.5h1M0 1.5h1M1 0.5h1M0 3.5h1M3 0.5h1M0 9.5h1M9 0.5h1M0 6.5h1M6 0.5h1M0 7.5h1M7 0.5h1M0 8.5h1M8 0.5h1M0 4.5h1M4 0.5h1M0 10.5h1M10 0.5h1M0 16.5h1M16 0.5h1M0 12.5h1M12 0.5h1M0 5.5h1M5 0.5h1M0 14.5h1M14 0.5h1M0 11.5h1M11 0.5h1M0 15.5h1M15 0.5h1M2 1.5h1M1 2.5h1M2 3.5h1M3 2.5h1M2 8.5h1M8 2.5h1M2 5.5h1M5 2.5h1M2 14.5h1M14 2.5h1M2 11.5h1M11 2.5h1M2 15.5h1M15 2.5h1M1 3.5h1M3 1.5h1M1 8.5h1M8 1.5h1M1 4.5h1M4 1.5h1M1 5.5h1M5 1.5h1M3 8.5h1M8 3.5h1M3 12.5h1M12 3.5h1M3 5.5h1M5 3.5h1M9 7.5h1M7 9.5h1M9 10.5h1M10 9.5h1M6 7.5h1M7 6.5h1M6 10.5h1M10 6.5h1M6 13.5h1M13 6.5h1M7 13.5h1M13 7.5h1"/><path stroke="#cb422e" stroke-width="1" d="M27 17.5h1M17 27.5h1M28 18.5h1M18 28.5h1M28 17.5h1M17 28.5h1M29 18.5h1M18 29.5h1M29 17.5h1M17 29.5h1M30 18.5h1M18 30.5h1M30 17.5h1M17 30.5h1M31 18.5h1M18 31.5h1M31 17.5h1M17 31.5h1M32 18.5h1M18 32.5h1M32 17.5h1M17 32.5h1M20 25.5h1M25 20.5h1M20 21.5h1M21 20.5h1M20 22.5h1M22 20.5h1M20 18.5h1M18 20.5h1M20 17.5h1M17 20.5h1M24 25.5h1M25 24.5h1M24 21.5h1M21 24.5h1M24 19.5h1M19 24.5h1M25 19.5h1M19 25.5h1M33 22.5h1M22 33.5h1M33 17.5h1M17 33.5h1M21 17.5h1M17 21.5h1M26 19.5h1M19 26.5h1M26 17.5h1M17 26.5h1M22 18.5h1M18 22.5h1M22 17.5h1M17 22.5h1M23 18.5h1M18 23.5h1M23 17.5h1M17 23.5h1M19 18.5h1M18 19.5h1M19 17.5h1M17 19.5h1M18 17.5h1M17 18.5h1"/><path stroke="#151717" stroke-width="1" d="M0 19.5h1M19 0.5h1M2 23.5h1M23 2.5h1M1 27.5h1M27 1.5h1M1 21.5h1M21 1.5h1M1 26.5h1M26 1.5h1M1 18.5h1M18 1.5h1M4 23.5h1M23 4.5h1M4 18.5h1M18 4.5h1M4 17.5h1M17 4.5h1M5 17.5h1M17 5.5h1M11 17.5h1M17 11.5h1"/>';
+ const picture=(art)=>'<svg class="guide-picture" aria-hidden="true" viewBox="0 0 146 78">'+art+'</svg>';
+ const page=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="white" stroke="#c6d7ef"/>';
+ const cursor='<path d="m93 43 4 19 4-6 5 9 5-3-6-9 8-1z" fill="#202124" stroke="white" stroke-linejoin="round" stroke-width="1.4"/>';
+ const plot='<path fill="none" stroke="#5f6368" d="M3 2v30h40"/><path fill="none" stroke="#0365b5" stroke-width="1.8" d="m5 27 7-2 8-13 9-2 12-6"/><path fill="none" stroke="#cb422e" stroke-width="1.8" d="m5 28 8-2 9-4 9-5 10-2"/>';
+ const doc=page(37,9,65,52)+'<path stroke="#9fb7d9" stroke-width="3" stroke-linecap="round" d="M47 21h29M47 30h42M47 39h32M47 48h14"/>';
+ if(type==='heart')return picture('<g transform="rotate(-9 46 40)">'+page(14,16,63,49)+'<g transform="translate(19 22)">'+plot+'</g></g>'+page(47,10,77,55)+'<g transform="translate(53 15) scale(.8)">'+graph+'</g><path stroke="#c6d7ef" stroke-linecap="round" stroke-width="3" d="M56 56h29"/><circle cx="113" cy="54" r="12" fill="#ffe9ef"/><path d="M113 61C94 49 111 44 113 51C117 44 130 49 113 61" fill="#dc3656"/>');
+ if(type==='copy')return picture(page(26,21,51,46)+page(35,11,50,45)+'<path stroke="#8aa8cc" stroke-width="2.4" stroke-linecap="round" d="M44 21h22M44 28h31M44 35h17"/><rect x="66" y="33" width="62" height="23" rx="12" fill="#acd9ff"/><path d="M78 44l4 4 7-8" fill="none" stroke="#084b93" stroke-width="2"/><path stroke="#084b93" stroke-width="2" stroke-linecap="round" d="M94 44h22"/>'+cursor);
+ if(type==='file')return picture(doc+'<rect x="60" y="40" width="62" height="27" rx="6" fill="#d9eeff" stroke="#b1d4fb"/><g fill="none" stroke="#0b57d0" stroke-width="1.5"><rect x="69" y="47" rx="1" width="13" height="13"/><path d="M69 51h13M74 51v9"/></g><text x="89" y="58" fill="#174ea6" font-size="12" font-weight="600" font-family="Arial">CSV</text>');
+ if(type==='layout')return picture([0,1,2].map((n)=>'<g transform="translate('+(7+n*45)+' 14)">'+page(0,0,41,50)+(n===1?'<rect width="41" height="50" rx="5" stroke="#0b57d0" stroke-width="1.6" fill="none"/>':'')+'<g transform="translate(5 7) scale(.66)">'+(n===2?plot:n===1?'<g transform="translate(0 6) scale(.65)">'+matrix+'</g>':'<g transform="scale(.60)">'+graph+'</g>')+'</g><text x="21" y="43" font-size="10" fill="#174ea6" text-anchor="middle">'+'ABC'[n]+'</text></g>').join(''));
+ return picture(page(9,11,128,56)+'<g transform="translate(14 18) scale(.86)">'+graph+'</g><g transform="translate(88 18) scale(1.18)">'+matrix+'</g>');
+}
+
+function showGuide(mode='pick'){
+ const liked=voted('like').length;
+ const choices=[
+   ['pick','自己选图'],['auto','让 Codex 选'],
+   ...(typeof studio==='undefined'?[]:[['studio','三版试画']])
+ ];
+ if(!choices.some(([k])=>k===mode))mode='pick';
+ const steps={
+   pick:[
+     ['找到喜欢的图，点爱心','搜“社团发现”这类关键词。点“默认排序”可按年份或期刊浏览。','heart'],
+     ['点“复制给 Codex”','右上角的按钮会把收藏的图号、论文出处和备注一起写进提示词。','copy'],
+     ['粘贴提示词，附上数据','在 Codex 里补一句想画什么，比如“按社团给节点上色，右边放邻接矩阵”。','output']
+   ],
+   auto:[
+     ['先复制提示词','点下方按钮即可。这次让 Codex 自己选图，你的收藏会保留。','copy'],
+     ['在 Codex 里附上材料','粘贴提示词，附上边表、实验数据或方法段落。文件要单独添加。','file'],
+     ['说清想比较什么','比如“比较删边前后的网络结构，保持节点位置不变”。Codex 会选参考图并给出 Python 源码、SVG 和 PDF。','output']
+   ],
+   studio:[
+     ['选一种输入','画方法流程就选框架图。比较实验曲线就打开“我的 CSV”，也可以先试示例数据。','file'],
+     ['对比三种排版','点 A、B、C 切换。看同一份材料换个排法，哪版最容易看出重点。','layout'],
+     ['点“用这版复制”','把提示词粘贴到 Codex，附上自己的方法或数据文件。网页只复制文字。','copy']
+   ]
+ };
+ const btn=(id,name,main=false)=>'<button type="button" id="'+id+'" class="'+(main?'primary':'guide-soft')+'">'+name+'</button>';
+ const actions=mode==='pick'?
+    (liked?btn('guideBrowse','继续选图')+btn('guideCopy','复制给 Codex · '+liked+' 张',true):btn('guideBrowse','去图库选图 '+ic('right'),true)):
+    mode==='auto'?btn('guideCopy','复制给 Codex',true):btn('guideFrame','试画框架图')+btn('guideCsv','试画我的 CSV',true);
+ const tabs=choices.map(([k,name])=>'<button type="button" data-guide="'+k+'" aria-pressed="'+(mode===k)+'">'+name+'</button>').join('');
+ const rows=steps[mode].map(([head,text,art],i)=>'<li><span class="guide-num">'+(i+1)+'</span><div><h3>'+head+'</h3><p>'+text+'</p></div>'+guidePicture(art)+'</li>').join('');
+ popup('怎么用图库画图？','<div class="atlas-guide"><div class="guide-switch" role="group" aria-label="选择画图方式">'+tabs+'</div>'+
+   '<ol>'+rows+'</ol><div class="guide-actions">'+actions+'</div><div role="status" id="guideStatus"></div>'+
+   '<div class="guide-tail"><button id="guideMore">收藏、排序与快捷键 '+ic('right')+'</button><button id="guideFrom">图源与引用 '+ic('right')+'</button></div></div>');
+ pop.scrollTop=0;
+ $$('[data-guide]').forEach(b=>b.onclick=()=>{
+  showGuide(b.dataset.guide);
+  $('[data-guide="'+b.dataset.guide+'"]').focus({preventScroll:true});
+ });
+ $('#guideMore').onclick=()=>guideMore(mode);
+ $('#guideFrom').onclick=()=>guideSources(mode);
+ if($('#guideBrowse'))$('#guideBrowse').onclick=()=>{
+   pop.close();
+   if(tab!=='gallery')reset('gallery');
+   saveFilter();window.scrollTo(0,0);query.focus({preventScroll:true});
+ };
+ const action=$('#guideCopy');
+ if(action)action.onclick=async()=>{
+   const ok=await copyToCodex(mode==='auto'?[]:null,action,true);
+   if(ok&&action.isConnected)$('#guideStatus').textContent='已复制。去 Codex 粘贴，再附上数据或方法段落。';
+ };
+ function goStudio(key){
+   pop.close();studio.key=key;reset('studio');
+   history.replaceState(null,'',location.pathname+location.search+'#studio-'+key);
+ }
+ if($('#guideFrame'))$('#guideFrame').onclick=()=>goStudio('links');
+ if($('#guideCsv'))$('#guideCsv').onclick=()=>goStudio('data');
+}
+function guideDetail(title,sections,mode){
+ const body=sections.map(([question,answer])=>'<section><h3>'+question+'</h3><p>'+answer+'</p></section>').join('');
+ popup(title,'<div class="guide-detail">'+body+'<div class="guide-actions"><button class="guide-soft" id="guideBack">'+ic('left')+' 返回使用说明</button><button class="primary" id="guideExport">下载图源与引用</button></div></div>');
+ pop.scrollTop=0;
+ $('#guideBack').onclick=()=>{showGuide(mode);$('#popx').focus({preventScroll:true})};
+ $('#guideExport').onclick=()=>{exportDialog();pop.scrollTop=0;const box=$('#popup .actions:last-child');if(box)box.scrollIntoView({block:'nearest'})};
+}
+function guideMore(mode){
+ guideDetail('收藏、排序与快捷键',[
+   ['怎么按年份或期刊找图？','在「论文图库」搜索主题，再点「默认排序」。比如搜“链路预测”，在「全部来源」选 IEEE TKDE，再按年份从新到旧排。期刊排序按刊名或会议名排列，同一来源先看新论文。'],
+   ['怎么找回上次选的图？','点「我的收藏」按论文查看。再点一次爱心可取消收藏。复制过或批量清空过的选择，可以在「收藏记录」中恢复。换设备前，在「偏好」里导出 JSON。'],
+   ['键盘怎么用？','按 <kbd>/</kbd> 搜索。打开大图后，按 <kbd>←</kbd> <kbd>→</kbd> 换图，<kbd>L</kbd> 喜欢，<kbd>X</kbd> 不喜欢，<kbd>Esc</kbd> 退出。可以从「偏好筛选」找回标记过的图。']
+ ],mode);
+ const action=$('#guideExport');action.textContent='打开收藏记录';action.onclick=()=>{showLog();pop.scrollTop=0};
+}
+function guideSources(mode='pick'){
+ guideDetail('图源与引用',[
+  ['怎样引用一张图？','打开大图，点「复制图源」获取论文和图号，点“BibTeX”下载文献记录。作者稿的图号可能与正式版不同，引用前请核对版本、图注和许可。'],
+  ['图是从哪里来的？','论文图从原站加载，版权归原权利人。网页仅展示可预览的插图，完整索引保留其他图源供查证。转载前请核对第三方素材授权。Python 模板使用合成数据。'],
+  ['年份和被引量怎么算？','按论文引用年份排序，在线发表时间可能不同。被引数来自 '+external('https://www.crossref.org/services/cited-by/','Crossref')+'，以 2026 年 12 月 26 日的记录为准，按 DOI 去重，每篇论文的图共用该论文的被引数。'],
+  ['想了解选图过程？',(isPublic?external('https://github.com/Hhw03/NetworkFigureAtlas/blob/main/docs/sources.md','图源、许可与致谢')+'　':'')+external('https://github.com/Dsadd4/AgentFigureGallery','AgentFigureGallery')]
+ ],mode);
+}
+$('#help').onclick=()=>showGuide(tab==='studio'?'studio':'pick');
+$('#credit').onclick=()=>guideSources();
+pop.addEventListener('close',()=>{
+ if(location.hash==='#help'||location.hash==='#sources')saveFilter();
+});
 $('#export').onclick=exportDialog;
 for(let el of [detail,pop])el.addEventListener('click',e=>{if(e.target===el){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}});
 document.addEventListener('keydown',e=>{
@@ -469,6 +629,8 @@ document.addEventListener('keydown',e=>{
 });
 function deep(){
  const id=location.hash.slice(1);
+ if(id==='help'){showGuide();return}
+ if(id==='sources'){guideSources();return}
  if(/^studio(?:-(links|model|control|data))?$/.test(id)&&typeof studio!=='undefined') {studio.key=id.split('-')[1]||'links';reset('studio');return}
  if(id==='recent'){reset('gallery','','recent');return}
  if(id.startsWith('venue=')){
@@ -493,15 +655,15 @@ function citationLine(r){return r.authors+' ('+r.year+'). '+r.paper+'. '+r.sourc
 // Preference-to-Codex handoff. No user data leaves this browser.
 const projectHome='https://github.com/Hhw03/NetworkFigureAtlas';
 
-function makePrompt(rows) {
+function makePrompt(rows, galleryOnly=false) {
  const selected=rows||voted('like');
  const lines=[
  '请使用 $network-figure-atlas（Network Figure Atlas v1.4.0）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
  subject.trim()?'本次主题为「'+subject.trim()+'」。':'根据我这次的说明和数据判断最适合展示的科学问题。',
- (tab==='studio'&&studio.demo)?'按下方说明使用合成表格。':dataName.trim()?'请读取「'+dataName.trim()+'」。':'直接读取随附文件或当前项目中与任务对应的数据。请自行理解表头并适配字段，保留单位、样本量和不确定性。缺少真实数据时告诉我最少需要补什么。'
+ (!galleryOnly&&tab==='studio'&&studio.demo)?'按下方说明使用合成表格。':dataName.trim()?'请读取「'+dataName.trim()+'」。':'直接读取随附文件或当前项目中与任务对应的数据。请自行理解表头并适配字段，保留单位、样本量和不确定性。缺少真实数据时告诉我最少需要补什么。'
  ];
  lines.push('英文标签和节点字母用 Arial，数字、分数及刻度用 Times New Roman，公式变量用斜体。保留可编辑文字，核对 PDF 实际嵌入字体。缺字体时说明替代。读取 references/calibration.json，按图元分别选择有样本支持的线宽、明度、字号比例、节点直径和最近邻净距。小型示意网络用不透明纯黑结构边，按参考明度调整粗细。保留数据坐标和权重，报告所用论文数和实际参数。');
- if(typeof studio!=='undefined')lines.push(...studio.prompt());
+ if(!galleryOnly&&typeof studio!=='undefined')lines.push(...studio.prompt());
  if(chosenVenue){
   const d=profiles[chosenVenue];
   lines.push('目标来源为 '+label(chosenVenue)+'。先读 atlas.py style "'+chosenVenue+'" 的样本与版本。'+d.advice+(d.anchors.length?' 参考编号 '+d.anchors.join('、')+'，仅取与本次问题相符的部分。':'')+' 请核实投稿规范，样本风格不能替代规范。')
@@ -520,25 +682,26 @@ function makePrompt(rows) {
  lines.push('先判断读者要从这张图看出什么。构图服从比较关系，删去重复说明的面板和装饰色。按论文最终栏宽和灰度检查一次。用我的数据独立绘制。不要复制论文图或用合成值替代测量。核对事实、原始数据和缩小后可读性，直接交付预览、可编辑 SVG、PDF、可复跑的 Python 源码和简短图注。另附实际参考的版本、图号、DOI 与许可。若未能查看原图，请明确说明。');
  return lines.join('\n')
 }
-async function copyToCodex(rows,button){
- const content=makePrompt(rows);
+async function copyToCodex(rows,button,galleryOnly=false){
+ const content=makePrompt(rows,galleryOnly);
  let ok=false;
  try{await navigator.clipboard.writeText(content);ok=true}catch{
   const field=document.createElement('textarea');field.value=content;field.style.cssText='position:fixed;opacity:0;left:0;top:0';
   (pop.open?pop:detail.open?detail:document.body).appendChild(field);field.select();try{ok=document.execCommand('copy')}catch{}field.remove()
  }
- if(!ok){editPrompt(rows,true);return}
+ if(!ok){editPrompt(rows,true,galleryOnly);return false}
  remember(rows,'复制',content);
  if(button){const orig=button.innerHTML;button.textContent='已复制 ✓';button.disabled=true;setTimeout(()=>{button.innerHTML=orig;button.disabled=false},1600)}
- if(!detail.open&&!pop.open)notify('已复制，本次选图已记入收藏记录')
+ if(!detail.open&&!pop.open)notify('已复制，本次选图已记入收藏记录');
+ return true;
 }
-function editPrompt(rows,selectText=false){
+function editPrompt(rows,selectText=false,galleryOnly=false){
  const len=(rows||voted('like')).length;
  popup('发给 Codex','<p class="small">'+(len?'已带入 '+len+' 个参考条目。':'没有选择时，Codex 会根据数据和主题选图。')+'可以直接复制，粘贴后附上方法说明或数据。</p><label class="field">研究主题 <span>选填</span><input id="subject" maxlength="300" placeholder="如，去掉一个模块，预测结果会变吗" value="'+esc(subject)+'"></label><label class="field">数据文件 <span>选填，只写文件名即可</span><input id="filename" maxlength="240" placeholder="如，results.csv" value="'+esc(dataName)+'"></label><textarea id="promptText" aria-label="绘图提示词" readonly></textarea><div class="actions"><button id="doCopy" class="primary">复制给 Codex</button><button class="neutral" id="savePrompt">保存 TXT</button></div><p class="hint">只生成文字，数据文件不会发送至图库。粘贴前可自行修改。</p>');
- const field=$('#promptText');field.value=makePrompt(rows);
- $('#subject').oninput=e=>{subject=e.target.value;persist();field.value=makePrompt(rows)};
- $('#filename').oninput=e=>{dataName=e.target.value;persist();field.value=makePrompt(rows)};
- $('#doCopy').onclick=e=>copyToCodex(rows,e.currentTarget);
+ const field=$('#promptText');field.value=makePrompt(rows,galleryOnly);
+ $('#subject').oninput=e=>{subject=e.target.value;persist();field.value=makePrompt(rows,galleryOnly)};
+ $('#filename').oninput=e=>{dataName=e.target.value;persist();field.value=makePrompt(rows,galleryOnly)};
+ $('#doCopy').onclick=e=>copyToCodex(rows,e.currentTarget,galleryOnly);
  $('#savePrompt').onclick=()=>{remember(rows,'导出',field.value);out('FigureAtlas_Prompt.txt',field.value,'text/plain;charset=utf-8')};
  if(selectText){field.focus();field.select()}
 }
