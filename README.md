@@ -12,7 +12,7 @@
 
 A 和 B 有三位共同合作者 C、D、E。D 只同两个人合作过，E 却同四个人合作过。按照资源分配指标，D 对这次预测的贡献是 E 的两倍。把三个人的贡献加起来，A 和 B 得到 1/3 + 1/2 + 1/4 ≈ 1.08，在 21 对中排第一。这个数用来排序，不能当作概率。
 
-图中前三步只用过去的合作关系。排好序，再打开下一期的记录。新增的四条边中，三条排进了前五，虚线标出漏掉的那一条。这里用一张合成的小网络把计算过程展开，预测能力还需要在真实数据上检验。
+图 c 把 21 对候选按得分排好，再用方块标出下一期确实合作了的四对。虚线左边是前五名，命中了三对。漏掉的 D 和 I 只得了 0.2，与另外九对同分。图上同分时按字母排序，先后次序没有预测意义。这张合成网络只用来解释方法。
 
 [换一种排法](https://hhw03.github.io/NetworkFigureAtlas/#studio)　·　[可编辑 SVG](examples/framework/links/A.svg)　·　[矢量 PDF](examples/framework/links/A.pdf)　·　[输入与留出边](examples/framework/links/framework.json)　·　[参考论文、图号和许可](examples/framework/)
 
@@ -20,7 +20,7 @@ A 和 B 有三位共同合作者 C、D、E。D 只同两个人合作过，E 却�
 
 > 请用 https://github.com/Hhw03/NetworkFigureAtlas 里的 network-figure-atlas，给我附上的方法画一张论文框架图。选一个样本，沿着它从输入走到输出。分支在哪一步合并，哪些数据只用来验证，都请画清楚。给我能修改的 SVG、PDF、Python 源码和图注，列出实际看过的参考图。没有提供的实验结果请留空。
 
-如果方法中有两条分支，可以看[网络结构和节点属性如何合并](https://hhw03.github.io/NetworkFigureAtlas/#studio-model)。如果想解释一个模块有没有用，可以看[怎样安排配对消融](https://hhw03.github.io/NetworkFigureAtlas/#studio-control)。每个例子都可以下载当前版的 Python 文件，改完输入，直接运行就能重画。
+如果方法中有两条分支，可以看[网络结构和节点属性如何合并](https://hhw03.github.io/NetworkFigureAtlas/#studio-model)。如果想解释一个模块有没有用，可以看[怎样安排配对消融](https://hhw03.github.io/NetworkFigureAtlas/#studio-control)。每个例子都可以下载当前版的 Python 文件，改完输入，直接运行就能重画。要印黑白版，在脚本读入 `spec` 后加一行 `spec["accent"] = "#000000"` 即可。
 
 ## 预算相同时，哪种方法成功率更高？
 
@@ -59,7 +59,7 @@ python skills/network-figure-atlas/scripts/atlas.py compose "在相同预算下�
 | 核对样本、比较基线和缺测 | `plan.md` 和 `plan.json` |
 | 看同一份输入的不同排法 | `compare.html`，选好可以导出偏好，下次作图加 `--preferences FigureAtlas_Preferences.json` |
 | 改图或重画 | 例如 `B/figure.svg`，在输出目录中运行 `python replay.py B` |
-| 检查印刷效果 | `B/proof.png` 和 `B/proof.json`，按实际栏宽看彩色、灰度和自动提示，图中文字与科学含义仍需人工核对 |
+| 检查印刷效果 | `B/proof.png` 和 `B/proof.json`，按栏宽看彩色与灰度版。带标记的框架图还会核对 SVG 边色、线宽和不透明度 |
 
 三版比较支持框架图、曲线、配对数据、矩阵和理论对照。其他任务可以用 `auto` 匹配原有的 100 个模板，也可以用 `render` 指定模板。[构图与字段说明](skills/network-figure-atlas/references/compose.md)列出了各类输入的要求。九种期刊和会议的预设用于试排，投稿前仍须核对出版方的要求。
 

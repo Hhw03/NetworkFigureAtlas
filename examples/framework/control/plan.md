@@ -1,7 +1,5 @@
 # Does a component help on the same test cases?
 
-
-
 **数据**　内置合成示例
 
 **a　Split the data**　Keep test cases apart
@@ -14,7 +12,7 @@
 
 ## 复核事项
 
-- 核对箭头方向与数据依赖。示意方块和色深没有测量含义。
+- 核对箭头方向与数据依赖。示意矩阵只表示维度，不填入虚构的测量值。
 
 ## 构图
 

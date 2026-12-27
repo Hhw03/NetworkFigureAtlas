@@ -484,7 +484,7 @@ const projectHome='https://github.com/Hhw03/NetworkFigureAtlas';
 function makePrompt(rows) {
  const selected=rows||voted('like');
  const lines=[
- '请使用 $network-figure-atlas（Network Figure Atlas v1.3）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
+ '请使用 $network-figure-atlas（Network Figure Atlas v1.3.1）直接完成科研绘图。若本地尚未安装，请先查找我提供的 NetworkFigureAtlas 项目，或从 '+projectHome+' 获取 skills/network-figure-atlas 目录，读取 SKILL.md。',
  subject.trim()?'本次主题为「'+subject.trim()+'」。':'根据我这次的说明和数据判断最适合展示的科学问题。',
  (tab==='studio'&&studio.demo)?'按下方说明使用合成表格。':dataName.trim()?'请读取「'+dataName.trim()+'」。':'直接读取随附文件或当前项目中与任务对应的数据。请自行理解表头并适配字段，保留单位、样本量和不确定性。缺少真实数据时告诉我最少需要补什么。'
  ];

@@ -27,8 +27,9 @@ def plot(root,p,variant):
         for ext in ('svg','pdf','png'):
             meta={'svg':{'Date':None},'pdf':{'CreationDate':None},'png':{}}[ext]
             fig.savefig(d/('figure.'+ext),metadata=meta,dpi=240)
+        tagged=any((a.get_gid() or '').startswith('nfa-topology-') for a in fig.findobj())
         plt.close(fig)
-    return proof.proof(d/'figure.pdf',width,d,warn,quiet=True)
+    return proof.proof(d/'figure.pdf',width,d,warn,quiet=True,svg=d/'figure.svg' if tagged else None)
 
 
 if __name__=='__main__':

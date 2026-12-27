@@ -28,6 +28,44 @@ class CompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "overlaps"):
             framework.compute(dict(sample, test=["CA"]))
 
+    def test_tied_cutoff_is_not_a_unique_prediction(self):
+        z = framework.example("links")
+        z.update(positions=dict(A=[0,12], B=[10,6], C=[10,-6], D=[0,-12],
+                                E=[-10,-6], F=[-10,6], G=[0,0]),
+                 train="AB BC CD DE EF AF AG BG DG EG".split(),
+                 test="AC BD FG AE".split(), pair="BD")
+        result = framework.compute(z)
+        bound = result['cutoff']
+        self.assertEqual((bound['first'], bound['last']), (5, 8))
+        self.assertEqual(bound['hit_range'], [3, 4])
+        self.assertEqual(result['score']['BD'], 0.75)
+        self.assertEqual(len(result['hit']), 4)
+
+    def test_structural_edges_on_export_and_on_colour_drift(self):
+        folder = ROOT / "examples/framework/links"
+        for variant in "ABC":
+            strokes, warnings = proof.check_edges(folder / (variant + ".svg"))
+            self.assertFalse(warnings)
+            self.assertEqual(strokes['topology'], {'#000000':21 if variant == "A" else 36})
+            if variant != "A":
+                self.assertEqual(strokes['new'], {'#d00000':4})
+        original = (folder / "B.svg").read_text(encoding="utf8")
+        with TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "altered.svg"
+            for value in ("#94a4af", "#000000; stroke-opacity: 0.75", "#000000; opacity: 0.5"):
+                svg.write_text(original.replace("stroke: #000000", "stroke: "+value, 1), encoding="utf8")
+                self.assertTrue(proof.check_edges(svg)[1])
+
+    def test_labels_do_not_intersect_the_cutoff(self):
+        import matplotlib.pyplot as plt
+        spec = framework.example('links')
+        fig = framework.draw(spec, composition.styling('KDD', {}, 'framework'), 'A', framework.compute(spec))
+        self.addCleanup(plt.close, fig)
+        self.assertFalse(proof.artists(fig))
+        label = next(t for t in fig.axes[-1].texts if t.get_text() == 'C–I')
+        label.set_position((4, -10))
+        self.assertTrue(any('cutoff' in alert for alert in proof.artists(fig)))
+
     def test_target_requires_a_real_observation(self):
         plan = composition.plan("比较成功率", ROOT / "examples/paired_budget.csv",
                                 x="work", y=["success"], group="algorithm",

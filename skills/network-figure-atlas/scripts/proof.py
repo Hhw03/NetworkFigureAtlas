@@ -51,6 +51,9 @@ def artists(fig):
         b=obj.get_window_extent(renderer)
         if b.width<=0 or b.height<=0:continue
         label=obj.get_text()[:65]
+        if getattr(obj,'_nfa_outcome',False):
+            if any(b.overlaps(region) for region in fig._nfa_guards):
+                issues.append('rank annotation touches point, legend or cutoff: '+label)
         if getattr(fig,'_nfa_fixed',False) and (b.xmin<-.4 or b.ymin<-.4 or b.xmax>fig.bbox.width+.4 or b.ymax>fig.bbox.height+.4):
             issues.append('text outside artboard: '+label)
         for name,other in boxes:
@@ -76,7 +79,49 @@ def artists(fig):
     return list(dict.fromkeys(issues))
 
 
-def proof(pdf,width_mm,out,artist_warnings=None,quiet=False):
+
+def check_edges(svg):
+    """Read the actual, tagged strokes emitted by this renderer, not pixel colours.
+
+    Restrict the policy to the declared roles. Unlabelled SVG/PDFs, CSS stylesheets
+    and arbitrary illustrator exports need a visual review.
+    """
+    import xml.etree.ElementTree as ET
+    from collections import Counter
+    findings=[]
+    counts={'topology':Counter(), 'new':Counter()}
+    widths=set()
+    def visit(element,parent,role,alpha):
+        tag=element.get('id','').split('-')
+        if len(tag)==3 and tag[0]=='nfa' and tag[1] in counts:
+            role=tag[1]
+        styles=parent.copy()
+        local={k:v for k,v in element.attrib.items() if k in ('stroke','stroke-width','opacity','stroke-opacity')}
+        for pair in element.get('style','').split(';'):
+            k,sep,v=pair.partition(':')
+            if sep:local[k.strip()]=v.strip()
+        alpha*=float(local.pop('opacity',1))
+        styles.update(local)
+        if role and element.tag.rsplit('}',1)[-1]=='path':
+            c=styles.get('stroke','missing').lower()
+            counts[role][c]+=1
+            if alpha*float(styles.get('stroke-opacity','1'))!=1.0:
+                findings.append(f'non-opaque {role} edge')
+            if role=='topology':
+                if c not in ('#000000','#000','black'):findings.append('structural edge must be black: '+c)
+                widths.add(styles.get('stroke-width','1'))
+        for child in element:visit(child,styles,role,alpha)
+    try:
+        visit(ET.parse(svg).getroot(),{},None,1.)
+    except (OSError, ET.ParseError, ValueError, RecursionError):
+        return {},['Unable to verify the SVG edge styles. Inspect the exported artwork.']
+    for role,colors in counts.items():
+        if len(colors)>1:findings.append('inconsistent '+role+' edge colours')
+    if len(widths)>1:findings.append('inconsistent widths on structural edges')
+    return {role:dict(q) for role,q in counts.items() if q},list(dict.fromkeys(findings))
+
+
+def proof(pdf,width_mm,out,artist_warnings=None,quiet=False,svg=None):
     if not 20<=width_mm<=500:raise ValueError('Expected 20–500 mm')
     out=Path(out);out.mkdir(exist_ok=True,parents=True)
     with fitz.open(pdf) as doc:
@@ -91,6 +136,11 @@ def proof(pdf,width_mm,out,artist_warnings=None,quiet=False):
         spans=[s for b in page.get_text('dict',flags=0)['blocks'] for l in b.get('lines',[]) for s in l['spans'] if s['text'].strip()]
         sizes=[round(s['size']*scale,2) for s in spans]
         flags=list(artist_warnings or [])
+        edge_ink={}
+        if svg is not None:
+            edge_ink,alerts=check_edges(svg)
+            flags.extend(alerts)
+            if not edge_ink:flags.append('No tagged network edges in this SVG. Inspect strokes manually.')
         if not sizes:flags.append('No extractable text. Inspect manually.')
         elif min(sizes)<5.5:flags.append('Smallest text at print width is below 5.5 pt. Inspect subscripts.')
         text=[]
@@ -113,6 +163,9 @@ def proof(pdf,width_mm,out,artist_warnings=None,quiet=False):
                   checks='PDF + source geometry' if artist_warnings is not None else 'PDF only',
                   status='inspect' if flags else 'no_automatic_flags',warnings=flags[:60],flag_count=len(flags),
                   manual_review='Check scientific meaning, edge crossings, legend association and grayscale preview.')
+        if svg is not None:
+            meta['edge_strokes']=edge_ink
+            meta['checks']+=' + tagged SVG edges'
         (out/'proof.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         if not quiet:print(json.dumps(meta,ensure_ascii=False))
         return meta
@@ -123,7 +176,8 @@ if __name__=='__main__':
     cmd.add_argument('pdf',type=Path)
     cmd.add_argument('--mm',type=float,required=True)
     cmd.add_argument('--out',type=Path,required=True)
+    cmd.add_argument('--svg',type=Path,help='Check the matching framework SVG for solid, consistent edge strokes')
     cmd.add_argument('--strict',action='store_true',help='Exit 2 on warnings')
     args=cmd.parse_args()
-    result=proof(args.pdf,args.mm,args.out)
+    result=proof(args.pdf,args.mm,args.out,svg=args.svg)
     if args.strict and result['warnings']:raise SystemExit(2)

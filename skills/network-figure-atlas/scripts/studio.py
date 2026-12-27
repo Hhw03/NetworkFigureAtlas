@@ -29,9 +29,12 @@ def handoff(p,folder,prefs):
 
 
 def plan_text(p):
-    content=['# '+p['task'],'',p.get('question',{}).get('aim',''),'',f"**数据**　{p.get('origin','用户提供')}"]
+    content=['# '+p['task']]
+    if p.get('question',{}).get('aim'):content.extend(['',p['question']['aim']])
+    content+=['',f"**数据**　{p.get('origin','用户提供')}"]
     for i,panel in enumerate(p['panels']):
-        content+=['',f"**{chr(97+i)}　{panel['show']}**　{panel['why']}"]
+        label=str(i+1) if p.get('calculation') else chr(97+i)
+        content+=['',f"**{label}　{panel['show']}**　{panel['why']}"]
     if p['checks']:content+=['','## 复核事项','']+['- '+item for item in p['checks']]
     if p.get('variants'):
         content+=['','## 构图','',p['style']['notes'],'']
@@ -61,19 +64,28 @@ def main(args):
         info=framework.validate(spec)
         data=dump(spec).encode('utf8')
         panels=[dict(role=icon,show=name,why=detail,columns=[]) for icon,name,detail in spec['stages']]
-        note=['核对箭头方向与数据依赖。示意方块和色深没有测量含义。']
+        note=['核对箭头方向与数据依赖。示意矩阵只表示维度，不填入虚构的测量值。']
         if info:
             s=info['pair']
             panels[0]['why']=f"{len(spec['positions'])} 个节点，{len(info['train'])} 条训练边。"
             panels[1]['why']=f"以 {s} 为例。每个共同邻居贡献其度数的倒数，和为 {info['score'][s]:.4f}。"
             panels[2]['why']=f"{len(info['score'])} 对训练期未连边的节点按分数降序排列。前五为 "+'、'.join(info['top'])+'。'
             panels[3]['why']=f"前五名中有 {len(info['hit'])} 对在留出期新增。共有 {len(info['test'])} 条新增边。"
-            note=['先用训练图排序，再读取留出边。分数并列时按节点对字母顺序排列。实线是命中，虚线是漏掉的新增边。',
+            note=['先用训练图排序，再读取留出边。分数并列时按节点对字母顺序排列，并列组内的先后没有统计意义。',
+                  'A 版将第 3、4 步放在同一坐标系。方块是新增边，空心圆是未新增的候选，竖虚线分隔前五名和其余候选。B、C 版的最后一图用实线与虚线区分命中与漏掉的新增边。',
                   '示例用于解释算法。它不构成泛化性能证据。']
+            bound=info['cutoff']
+            if bound['last']>5:
+                lo,hi=bound['hit_range']
+                note.append(f"第 {bound['first']} 至 {bound['last']} 位同分，跨过第 5 位。仅改变同分顺序时，前五命中数的范围为 {lo}–{hi}。")
         p=dict(kind='framework',status='ready',task=args.task or spec.get('title','方法框架'),
                style=styling(args.venue,prefs,'framework',args.choose),panels=panels,checks=note,calculation=info,
                input='framework.json',input_sha256=digest(data),variants=POLICY['variants']['framework'],
                origin=('内置合成示例' if args.example else '用户提供的框架说明'))
+        p['style']['framework_ink']={'topology':framework.INK,'accent':framework.accent(spec,p['style'])}
+        p['style']['colours']=[framework.INK,p['style']['framework_ink']['accent']]
+        if info:
+            p['variants']=['训练网络、局部贡献、所有候选的排名与验证','四步分区对照','单栏纵排，沿步骤阅读']
     dest.mkdir(exist_ok=True,parents=True)
     (dest/'plan.md').write_text(plan_text(p),encoding='utf8')
     (dest/'plan.json').write_text(dump(p),encoding='utf8')

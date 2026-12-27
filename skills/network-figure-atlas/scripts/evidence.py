@@ -6,7 +6,10 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
-from framework import INK, MUTED, LINE, FAINT, WHITE, common_font
+from framework import common_font
+
+# Reference lines and uncertainty bands belong to data plots, not graph edges.
+INK, MUTED, LINE, FAINT, WHITE = "#111111", "#484848", "#979797", "#DCDCDC", "#FFFFFF"
 
 
 def colors(style,n):

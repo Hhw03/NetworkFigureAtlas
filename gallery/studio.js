@@ -3,7 +3,7 @@
 const studio=(()=>{
  const examples={
   links:{label:'研究流程',title:'谁会成为下一位合作者？',text:'从过去的 15 条合作关系出发，给 21 对未合作过的作者打分。A 和 B 有三位共同合作者，他们各自的合作者越少，贡献就越大。最后才查看下一期新增的合作关系。',caption:'合成网络 · 新增 4 条边，排名前五的候选中命中 3 条',refs:['KDD012','NC007']},
-  model:{label:'模型结构',title:'怎样把网络结构和节点属性合在一起？',text:'两条分支分别编码结构和属性，先按相同的节点顺序拼接，再从矩阵中取出两个节点的向量计算内积。',caption:'方法示意 · 方块表示特征位置，色深没有实测含义',refs:['KDD012','TKDE010']},
+  model:{label:'模型结构',title:'怎样把网络结构和节点属性合在一起？',text:'两条分支分别编码结构和属性，先按相同的节点顺序拼接，再从矩阵中取出两个节点的向量计算内积。',caption:'方法示意 · 网格表示矩阵维度，红色标出属性分支',refs:['KDD012','TKDE010']},
   control:{label:'实验对照',title:'拿掉一个模块，结果会变吗？',text:'先按时间划分数据。完整模型保留 A、B、C 三个模块，消融模型去掉 B。两个模型在相同的留出样本上打分，再按重复实验逐对计算差值。',caption:'对照设计 · 只展示比较方法，没有假定哪个模型更好',refs:['TKDE010','NC007']},
   data:{label:'我的 CSV',title:'用自己的数据比较三种画法',text:'选择横轴、纵轴和可选的分组列。三版使用相同的测量值和范围。只在当前页面读取文件。',caption:'本地预览 · 不上传数据，也不把数据写入收藏夹',refs:[]}
  };
@@ -15,7 +15,7 @@ const studio=(()=>{
  const kind=()=>key==='data'?'series':'framework';
  const id=()=>key==='data'?sheet?.id:studioRules.ids[key];
  const picked=()=>each().find(x=>x.set===id());
- const labels=k=>studioRules.variants[k];
+ const labels=(k,ex)=>ex==='links'?['训练网络、共同邻居与完整排名','四步分区对照','单栏纵排，沿步骤阅读']:studioRules.variants[k];
  function merge(rows){
    if(!Array.isArray(rows))return 0;
    let found=0,all=each().slice();
@@ -46,7 +46,7 @@ const studio=(()=>{
    const lines=[];
    if(tab==='studio'&&(key!=='data'||sheet?.valid)){
      if(key!=='data'){
-       lines.push('请按我提供的方法画可编辑的科研框架图。我正在看「'+examples[key].label+'」示例（compose --example '+key+'）。只借鉴结构，不要套用示例名称、网络或分数。先写我的方法对应的 framework.json，再用 compose --spec。未提供足够的方法信息时只问必要的输入、步骤和输出。')
+       lines.push('请按我提供的方法画可编辑的科研框架图。我正在看「'+examples[key].label+'」示例（compose --example '+key+'）。只借鉴结构，不要套用示例名称、网络或分数。普通拓扑边统一用纯黑不透明实线，留一种强调色标出关键区别。无实测值的矩阵只画形状。先写我的方法对应的 framework.json，再用 compose --spec。未提供足够的方法信息时只问必要的输入、步骤和输出。')
      }else{
        const m=sheet.mapping;
        if(sheet.demo)lines.push('本次示范使用项目中的合成表 examples/paired_budget.csv，按 corpus 分面比较成功率。明确标注合成示例。');
@@ -75,7 +75,7 @@ const studio=(()=>{
    popup('本篇的构图选择','<p class="hint">同一组只计一次。按图型分别统计，票数相同时优先最近的选择。当前论文以外的偏好不参与推荐。</p>'+
     (choices.map((q,i)=>{
         const x=Object.keys(examples).find(k=>studioRules.ids[k]===q.set);
-        return '<div class="studyEntry"><div><b>'+esc(x?examples[x].label:names[q.kind]+' · '+q.set.slice(-6))+' · '+q.layout+'</b><p>'+esc(labels(q.kind)[variants.indexOf(q.layout)])+'</p><span>'+timeLabel(q.when)+'</span></div><button class="neutral" data-remove="'+i+'">移除</button></div>'
+        return '<div class="studyEntry"><div><b>'+esc(x?examples[x].label:names[q.kind]+' · '+q.set.slice(-6))+' · '+q.layout+'</b><p>'+esc(labels(q.kind,x)[variants.indexOf(q.layout)])+'</p><span>'+timeLabel(q.when)+'</span></div><button class="neutral" data-remove="'+i+'">移除</button></div>'
     }).join('')||'<p>还没有记录。挑一版喜欢的构图，下一次会优先推荐。</p>')+
     '<div class="actions"><button id="manageChoices" class="primary">导出或导入</button></div>');
    $('#manageChoices').onclick=exportDialog;
@@ -239,7 +239,7 @@ const studio=(()=>{
       const [src,spec]=await Promise.all([get(libraryPath+'scripts/framework.py?v='+release),get('examples/framework/'+ex+'/framework.json?v='+release)]);
       const code=src+'\n\n# Edit spec and rerun. These are illustrative inputs.\n'+
        'if __name__=="__main__":\n    spec=json.loads('+JSON.stringify(spec)+')\n    style='+JSON.stringify(studioRules.venues.KDD)+'\n    layout="'+v+'"\n'+
-       '    mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42})\n    fig=draw(spec,style,layout,validate(spec))\n    for suffix in ("pdf","svg","png"):\n        fig.savefig(Path(__file__).with_suffix("."+suffix),dpi=300)\n';
+       '    mpl.rcParams.update({"svg.fonttype":"none","pdf.fonttype":42,"svg.hashsalt":"figure-atlas-1.3","text.usetex":False,"figure.facecolor":"white","savefig.facecolor":"white"})\n    fig=draw(spec,style,layout,validate(spec))\n    for suffix in ("pdf","svg","png"):\n        fig.savefig(Path(__file__).with_suffix("."+suffix),dpi=300,metadata={"svg":{"Date":None},"pdf":{"CreationDate":None},"png":{}}[suffix])\n';
       out(ex+'-'+v+'.py',code,'text/x-python;charset=utf-8')
     }catch{notify('未能读取源码，请稍后再试。')}
  }
@@ -253,10 +253,11 @@ const studio=(()=>{
   const form=csv?localForm():'';
   let media=[],error=err;
   if(csv&&sheet){try{media=plotData();error=''}catch(e){error=e.message}}
-  const url=x=>'examples/framework/'+key+'/'+x+'.svg';
+  const url=x=>'examples/framework/'+key+'/'+x+'.svg?v='+release;
   const pic=(x,alt)=>csv?'<img alt="'+alt+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(media[variants.indexOf(x)])+'">':'<img alt="'+alt+'" src="'+url(x)+'">';
   const pref=picked()?.layout,score=summary(k),ready=!csv||sheet?.valid;
   const cur=variants.indexOf(view);
+  const reading=key==='links'?(view==='A'?'圆圈和方块共同表示全部 21 对候选。方块表示后来新增的 4 条边。竖虚线左侧是前五名，其中有 3 条新增边。分数相同时按字母顺序排列，D–I 和另九对得分相同。':'前五名在第三幅图中列出。最后一幅图中，黑线表示历史合作，红实线表示命中的新增边，红虚线表示漏掉的新增边。'):'';
   h.innerHTML='<div class="studyBar">'+Object.entries(examples).map(([k,x])=>'<button data-study="'+k+'" aria-pressed="'+(k===key)+'">'+x.label+'</button>').join('')+
     '<button id="studyHistory">选择记录 · '+each().length+'</button></div>'+
     form+(csv&&ready?inspect():'')+
@@ -264,14 +265,14 @@ const studio=(()=>{
     '<div class="studyTitle"><h2>'+(csv&&sheet.demo?'同样的预算下，哪种方法成功率更高？':d.title)+'</h2><button id="openBig">放大查看 ↗</button></div>'+
     '<button class="studyArt" id="largePic" aria-label="放大 '+view+' 版">'+pic(view,d.label+' · '+view+' 版')+'</button>'+
     '<div class="studyCaption"><span>'+esc(csv&&sheet.demo?'合成数据 · 切换 red 和 blue，核对预算为 20 时能否比较':d.caption)+'</span><div>'+
-    (csv?'<button id="svgExport">下载 SVG</button>':'<a href="'+url(view)+'" download="'+key+'-'+view+'.svg">下载 SVG</a><a href="examples/framework/'+key+'/'+view+'.pdf" download="'+key+'-'+view+'.pdf">PDF</a><button id="pythonExport">Python 源码</button>')+'</div></div></div>'+
+    (csv?'<button id="svgExport">下载 SVG</button>':'<a href="'+url(view)+'" download="'+key+'-'+view+'.svg">下载 SVG</a><a href="examples/framework/'+key+'/'+view+'.pdf?v='+release+'" download="'+key+'-'+view+'.pdf">PDF</a><button id="pythonExport">Python 源码</button>')+'</div></div></div>'+
     '<aside class="studySide"><div class="studyPickHead"><b>选构图</b><span>点小图预览</span></div>'+
-    variants.map((x,i)=>'<button class="studyOpt" data-view="'+x+'" aria-pressed="'+(x===view)+'"><span class="studyThumb">'+pic(x,'预览 '+x)+'</span><span><b>'+x+' 版'+(pref===x?' · 已选':'')+'</b><small>'+esc(labels(k)[i])+'</small></span></button>').join('')+
+    variants.map((x,i)=>'<button class="studyOpt" data-view="'+x+'" aria-pressed="'+(x===view)+'"><span class="studyThumb">'+pic(x,'预览 '+x)+'</span><span><b>'+x+' 版'+(pref===x?' · 已选':'')+'</b><small>'+esc(labels(k,key)[i])+'</small></span></button>').join('')+
     '<div class="studyAction"><button class="primary" id="chooseStudy">'+(pref===view?'取消选择':'我喜欢 '+view+' 版')+'</button><button class="neutral" id="copyStudy">用这版复制</button></div>'+
     '<p class="studyHint">'+(score.total?'这篇论文的'+score.total+' 组'+names[k]+'中，有 '+score.count+' 组选择了 '+score.best+' 版。':'同类构图会参考你以前的选择，可随时更改。')+'</p>'+
     (pref===view?'<div class="studyTags">'+Object.entries(notes).map(([key,n])=>'<button data-reason="'+key+'" aria-pressed="'+((picked().reasons||[]).includes(key))+'">'+n+'</button>').join('')+'</div>':'')+'</aside></div>':
     '<div class="studyEmpty"><h2>'+d.title+'</h2><p>'+esc(error||d.text)+'</p><button id="pickLarge" class="primary">选择本地文件</button></div>')+
-    '<section class="studyNotes"><h3>'+(csv?'怎样比较':'为什么这样排')+'</h3><p>'+esc(d.text)+'</p>'+
+    '<section class="studyNotes"><h3>'+(csv?'怎样比较':'为什么这样排')+'</h3><p>'+esc(d.text)+'</p>'+(reading?'<p>'+esc(reading)+'</p>':'')+
     (csv?'<p>支持带列名的 UTF-8 CSV，单次最多 5,000 行。切换分面查看不同数据集。各组显示各自的实测点。折线仅辅助辨认同组的点，缺失的观测不补零。预览只用于选择画法。提示词会包含所选列名、基线名、目标横坐标和布局，原始表格由你另行提供。</p>':
     '<p>三版图均由同一份合成输入通过 Python 生成。下方是画面安排的参考，期刊与配色偏好会写入给 Codex 的提示词。</p><div class="studyRefs">'+d.refs.map(i=>'<a href="#'+i+'">'+esc(i+' · '+byid.get(i)?.title)+'</a>').join('')+
     '<a href="examples/framework/'+key+'/framework.json" download="'+key+'.json">编辑框架输入</a><a href="examples/framework/'+key+'/plan.md" download>构图说明</a></div>')+'</section>';
