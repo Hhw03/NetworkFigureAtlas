@@ -1,6 +1,8 @@
 # 论文图库
 
-目前收录 1,322 篇论文的 5,461 条图源，其中 1,307 篇的 [5,377 张图可以直接预览](https://hhw03.github.io/NetworkFigureAtlas/)。我们先按论文汇总图幅和用色，尽量减少单篇文章图数过多带来的影响。另从 16 种来源选了 42 个例子，写成[读图笔记](../skills/network-figure-atlas/references/reading.json)。
+目前收录 2,755 篇论文的 6,894 条图源，其中 2,740 篇的 [6,810 张图可以直接预览](https://hhw03.github.io/NetworkFigureAtlas/)。我们先按论文汇总图幅和用色，尽量减少单篇文章图数过多带来的影响。另从 16 种来源选了 42 个例子，写成[读图笔记](../skills/network-figure-atlas/references/reading.json)。
+
+[算法框架图](https://hhw03.github.io/NetworkFigureAtlas/#framework) 收录 1,433 篇论文，每篇一张。模型架构突出模块与连接，算法流程展示输入到输出，研究流程串联数据采集、处理与验证。标签根据图注和论文题名生成，复合图可能同时包含方法与实验结果。
 
 按来源浏览　[Nature Communications](https://hhw03.github.io/NetworkFigureAtlas/#venue=Nature%20Communications)　[Communications Physics](https://hhw03.github.io/NetworkFigureAtlas/#venue=Communications%20Physics)　[PRL](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRL)　[PRE](https://hhw03.github.io/NetworkFigureAtlas/#venue=PRE)　[PNAS](https://hhw03.github.io/NetworkFigureAtlas/#venue=PNAS)　[IEEE TKDE](https://hhw03.github.io/NetworkFigureAtlas/#venue=TKDE)　[IEEE TPAMI](https://hhw03.github.io/NetworkFigureAtlas/#venue=TPAMI)　[KDD](https://hhw03.github.io/NetworkFigureAtlas/#venue=KDD)　[PVLDB](https://hhw03.github.io/NetworkFigureAtlas/#venue=VLDB)
 

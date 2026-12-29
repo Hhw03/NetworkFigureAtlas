@@ -29,7 +29,8 @@ def check_picture(r):
         for attempt in range(4):
             try:
                 with urlopen(Request(r["asset"], headers={"User-Agent": "NetworkFigureAtlas/1.2"}), timeout=35) as response:
-                    if not response.headers.get_content_type().startswith("image/"):
+                    mime = response.headers.get_content_type()
+                    if not (mime.startswith("image/") or mime in {"binary/octet-stream", "application/octet-stream"}):
                         raise ValueError("unexpected content type")
                     raw = response.read(35_000_001)
                 break

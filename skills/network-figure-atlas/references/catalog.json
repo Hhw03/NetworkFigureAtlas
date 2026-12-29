@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "checked": "2026-12-26",
+  "version": "1.5.0",
+  "checked": "2026-12-29",
   "featured": [
     "Nature Communications",
     "Communications Physics",
@@ -31,67 +31,68 @@
     "PMC3430699F2": "与 PMC2765973F2 图形重复",
     "PMC9616213F2": "与 PMC4048161F1 图形重复"
   },
-  "papersParts": 6,
-  "figuresParts": 7,
-  "papers": 1322,
-  "figures": 5461,
-  "previews": 5377,
-  "previewPapers": 1307,
+  "papersParts": 16,
+  "figuresParts": 12,
+  "papers": 2755,
+  "figures": 6894,
+  "previews": 6810,
+  "previewPapers": 2740,
   "pdfOnly": 67,
   "byVenue": {
     "Nature Communications": {
-      "previews": 630,
-      "papers": 136,
-      "added": 0,
+      "previews": 1184,
+      "papers": 690,
+      "added": 554,
       "restored": 0
     },
     "Communications Physics": {
       "previews": 44,
       "papers": 16,
-      "added": 20,
-      "restored": 19
+      "added": 0,
+      "restored": 0
     },
     "PRL": {
       "previews": 67,
       "papers": 21,
-      "added": 49,
-      "restored": 18
+      "added": 0,
+      "restored": 0
     },
     "PRE": {
       "previews": 59,
       "papers": 21,
-      "added": 46,
-      "restored": 13
+      "added": 0,
+      "restored": 0
     },
     "PNAS": {
-      "previews": 96,
-      "papers": 23,
-      "added": 13,
-      "restored": 19
+      "previews": 202,
+      "papers": 129,
+      "added": 106,
+      "restored": 0
     },
     "TKDE": {
       "previews": 51,
       "papers": 19,
-      "added": 38,
-      "restored": 13
+      "added": 0,
+      "restored": 0
     },
     "TPAMI": {
       "previews": 42,
       "papers": 15,
-      "added": 32,
-      "restored": 10
+      "added": 0,
+      "restored": 0
     },
     "KDD": {
       "previews": 35,
       "papers": 13,
-      "added": 17,
-      "restored": 18
+      "added": 0,
+      "restored": 0
     },
     "VLDB": {
       "previews": 46,
       "papers": 13,
-      "added": 46,
+      "added": 0,
       "restored": 0
     }
-  }
+  },
+  "frameworks": 1433
 }
