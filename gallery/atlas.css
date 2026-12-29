@@ -228,3 +228,9 @@ footer{flex-wrap:wrap}.sub{line-height:1.6}#status{flex-wrap:wrap}.small-fig{fon
 #kinds button[aria-pressed=true],#kinds button:hover{color:#0b57b7;border-color:currentColor}
 #kinds span{font-size:.86em;font-variant-numeric:tabular-nums}
 @media(max-width:560px){#kinds:not([hidden]){gap:0;justify-content:space-between}#kinds button{font-size:12px;padding-inline:0}}
+
+.title-line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.title-line a{font-size:13px;font-weight:500;white-space:nowrap;color:#0b57c3;border-radius:18px;padding:5px 11px;background:#eaf2fe}
+.title-line a:hover{background:#d8ebff;text-decoration:none}
+@media(max-width:770px){.title-line{justify-content:space-between;gap:4px}.title-line a{font-size:12px;padding:4px 9px}footer{gap:8px;font-size:12px}footer button{margin-left:0}}
+@media(max-width:490px){footer a[href^="https://github.com/"]{display:none}footer{gap:7px}footer button,footer a{white-space:nowrap}}

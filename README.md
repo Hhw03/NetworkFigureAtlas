@@ -2,9 +2,27 @@
 
 Network Figure Atlas 是一款面向复杂网络研究的 Codex 绘图工具。给出研究问题和数据，Codex 就能从 6,810 张论文插图中选取参考，用 Python 画出你的图。
 
-[**打开论文图库 ↗**](https://hhw03.github.io/NetworkFigureAtlas/)
+[**打开论文图库 ↗**](https://hhw03.github.io/NetworkFigureAtlas/)　·　[更新记录与数据](https://hhw03.github.io/NetworkFigureAtlas/updates.html)　·　[图源与引用](docs/sources.md)
 
-[**算法框架图 ↗**](https://hhw03.github.io/NetworkFigureAtlas/#framework)　从 25 种期刊与会议中选取 1,433 张图，每篇论文保留一张。可按模型架构、算法流程、研究流程筛选，也可搜索模型名或 DOI。
+## 更新记录
+
+**2026-12-29 · v1.5.0**　新增 [1,433 张算法框架图](https://hhw03.github.io/NetworkFigureAtlas/#framework)，每篇论文选取一张。图库可预览插图由 5,377 张增至 **6,810 张**，覆盖论文由 1,307 篇增至 **2,740 篇**。
+
+| 新增分类 | 图数 | 适合参考 |
+| --- | ---: | --- |
+| [模型架构](https://hhw03.github.io/NetworkFigureAtlas/#framework?type=模型架构) | 428 | 模块连接、特征传递与多分支设计 |
+| [算法流程](https://hhw03.github.io/NetworkFigureAtlas/#framework?type=算法流程) | 894 | 输入输出、训练和推理步骤 |
+| [研究流程](https://hhw03.github.io/NetworkFigureAtlas/#framework?type=研究流程) | 111 | 数据采集、处理与实验验证 |
+
+期刊图共 933 张，来自 Nature（26）、Science（3）、Nature 系列子刊（687）、Science Advances（109）、PNAS（106）和 Cell Systems（2）。会议图共 500 张，来自 ICCV（178）、CVPR（166）、ICML（48）、ACL（44）、NeurIPS（37）和 ICLR（27）。
+
+先按题名和图注初筛，再分批查看缩略图。三个子类由题名和图注自动划分。会议预览采用 arXiv 作者稿，图号和 DOI 对应该版本。逐图清单另列会议论文链接。本批暂未统计被引量。
+
+[查看 25 个来源的分类统计](https://hhw03.github.io/NetworkFigureAtlas/updates.html#v1-5-0)　·　[下载逐图清单（CSV）](https://hhw03.github.io/NetworkFigureAtlas/docs/frameworks-v1.5.0.csv)　·　[筛选与核验方法](skills/network-figure-atlas/references/provenance.md)
+
+**2026-12-26**　复查 5,023 个直链，恢复 110 张预览，新增 261 张作者稿插图，保留 17 条不参与展示的记录供追溯。
+
+## 绘图示例
 
 ![在论文图库搜索社团结构，收藏两张参考图，复制提示词并附上自己的边表，得到网络图与邻接矩阵](docs/gallery.gif)
 

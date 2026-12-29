@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新记录与数据 · Figure Atlas</title><link rel="icon" href="gallery/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202124;background:#fafbfc;font:15px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:white;border-bottom:1px solid #e3e7ed}nav,main{width:min(860px,91%);margin:auto}
+nav,nav a,.actions,.kinds,.kinds a{display:flex;align-items:center}nav{height:68px;justify-content:space-between}
+a{color:#0b57c3;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+nav a:first-child{gap:9px;color:#202124;font-weight:680;font-size:21px;letter-spacing:-.6px}
+main{padding:40px 0 70px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.6px}h2{font-size:22px;margin:6px 0}h3{font-size:17px;margin:24px 0 6px}
+.date{display:flex;align-items:center;gap:12px;color:#586276;font-size:14px;margin:23px 0 9px}.date b{background:#deecff;color:#154984;padding:2px 11px;border-radius:20px}
+p{color:#4c5767}p strong{color:#202124}p+p{margin-top:7px}
+.kinds{gap:10px;margin:20px 0}.kinds a{width:33.33%;justify-content:space-between;padding:12px 18px;border:1px solid #dae1ed;border-radius:14px;background:white}
+.kinds b{font-size:22px;color:#222b3a;font-weight:600;font-variant-numeric:tabular-nums}
+.actions{gap:20px;flex-wrap:wrap;margin:18px 0 24px}.primary{background:#d8ebff;border-radius:24px;padding:8px 18px;color:#12457a;font-weight:600}
+details{background:white;border:1px solid #dce2eb;border-radius:16px;padding:0 19px}summary{cursor:pointer;padding:14px 0;font-weight:600;color:#273750}summary::marker{color:#256acc}
+table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;font-variant-numeric:tabular-nums;margin-bottom:14px}
+th,td{padding:7px 5px;text-align:right;border-top:1px solid #e8ecf1}th:first-child{text-align:left;width:40%;font-weight:500}.group th,tfoot th,tfoot td{background:#f2f6fb;color:#344b6b;font-weight:600}
+article+article{margin-top:30px;border-top:1px solid #dce1e7}
+@media(max-width:620px){body{font-size:14px}nav{height:58px}nav a:first-child{font-size:18px}main{padding-top:20px}h1{font-size:25px}h2{font-size:19px}.kinds{gap:6px}.kinds a{display:block;padding:9px 4px;text-align:center;font-size:13px}.kinds b{display:block;font-size:19px}.actions{gap:11px;font-size:13px}.primary{padding:7px 11px}details{padding:0 10px}table{font-size:12px}th,td{padding:6px 2px}th:first-child{width:38%;overflow-wrap:anywhere}thead th:not(:first-child){line-height:1.35}thead span{display:block}}
+</style></head>
+<body><header><nav><a href="./"><img src="gallery/mark.svg" width="29" height="29" alt="">Figure Atlas</a><a href="./">返回论文图库 →</a></nav></header>
+<main><h1>更新记录与数据</h1>
+<article id="v1-5-0">
+<div class="date"><b>v1.5.0</b><time datetime="2026-12-29">2026 年 12 月 29 日</time></div>
+<h2>新增 1,433 张算法框架图</h2>
+<p>从 19 种期刊和 6 个会议中，每篇论文选取一张框架图。图库可预览插图从 5,377 张增至 <strong>6,810 张</strong>，覆盖论文从 1,307 篇增至 <strong>2,740 篇</strong>。</p>
+<div class="kinds"><!--KIND_LINKS--></div>
+<div class="actions"><a class="primary" href="./#framework">浏览全部框架图 →</a><a download href="docs/frameworks-v1.5.0.csv">下载逐图清单（CSV） ↓</a></div>
+<details open><summary>按来源查看新增图数</summary>
+<table aria-label="本次新增框架图按期刊、会议及类型统计"><thead><tr><th scope="col">期刊或会议</th><th scope="col">模型<span>架构</span></th><th scope="col">算法<span>流程</span></th><th scope="col">研究<span>流程</span></th><th scope="col">合计</th></tr></thead>
+<tbody><!--ROWS--></tbody><tfoot><tr><th scope="row">全部来源</th><!--SUMS--><td>1,433</td></tr></tfoot></table></details>
+<h3>如何选图与引用</h3>
+<p>先按论文题名和图注初筛，再分批查看缩略图，排除纯结果图、表格和缺少方法信息的示意图。每张图只计入一个子类。子类按题名和图注自动划分，部分复合图包含实验结果。</p>
+<p>期刊图来自 PMC 公开版本。会议图来自 arXiv 作者稿，清单中的 DOI 和图号对应作者稿，另附会议论文链接。清单提供索引与出处，转载或改编前请核对原图许可和第三方署名。本批未采集论文被引量。</p>
+<p>完整索引保留 6,894 条图源，其中 67 条仅有 PDF 定位，另有 17 条未列入预览。<a href="https://github.com/Hhw03/NetworkFigureAtlas/blob/main/skills/network-figure-atlas/references/provenance.md">查看筛选及核验方法 ↗</a></p>
+</article>
+<article><div class="date"><time datetime="2026-12-26">2026 年 12 月 26 日</time></div>
+<h2>核查图源并补充作者稿插图</h2>
+<p>复查 5,023 个原图链接，恢复 110 张预览，从 82 篇论文的作者稿中新增 261 张图。移出 15 张代码、表格或界面截图和 2 张重复图，保留出处供追溯。</p>
+</article></main></body></html>
