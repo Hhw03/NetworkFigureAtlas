@@ -1,5 +1,7 @@
 # Network Figure Atlas
 
+**简体中文** · [English](./README.en.md)
+
 Network Figure Atlas 是一款面向复杂网络研究的 Codex 绘图工具。给出研究问题和数据，Codex 就能从 6,810 张论文插图中选取参考，用 Python 画出你的图。
 
 [**打开论文图库 ↗**](https://hhw03.github.io/NetworkFigureAtlas/)　·　[更新记录与数据](https://hhw03.github.io/NetworkFigureAtlas/updates.html)　·　[图源与引用](docs/sources.md)
