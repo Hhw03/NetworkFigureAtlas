@@ -50,3 +50,7 @@ Network Figure Atlas 是一款面向复杂网络研究的 Codex 绘图工具。�
 请从 https://github.com/Hhw03/NetworkFigureAtlas 安装并使用 network-figure-atlas。
 根据我的问题和数据选取论文插图作参考，给我可编辑的 SVG、PDF 和 Python 源码。
 ```
+
+## 许可
+
+Network Figure Atlas 的原创代码采用 [MIT 许可](LICENSE)。论文插图、缩略图和第三方数据的版权归原权利人所有。引用或复用前请核对[图源与许可](docs/sources.md)及原论文的授权条件。
